@@ -51,6 +51,7 @@ jobs:
         with:
           cache-version: 1
           cache: always
+          # scRepertoire imports evmix, which is archived on CRAN.
           extra-packages: |
             any::remotes, any::devtools, any::pkgdown, any::plotthis, github::jokergoo/ComplexHeatmap,
             any::Seurat, any::concaveman, any::gridGraphics, any::ggVennDiagram, any::multtest,
@@ -59,6 +60,7 @@ jobs:
             any::scattermore, any::ggupset, any::iNEXT, any::metap, any::tidyprompt,
             any::terra, any::GiottoClass, any::GiottoData, any::proxyC, any::metR,
             any::hdf5r, any::gsl, any::plotly, any::htmlwidgets,
+            github::cran/evmix@881298df047b65719f2c8d60499ea736a63ef255,
             github::slowkow/ggrepel@0.9.5
 
       - name: Install specific scRepertoire version
