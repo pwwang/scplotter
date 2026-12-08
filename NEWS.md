@@ -1,3 +1,17 @@
+## Version 0.10.0
+
+- fix: update documentation for magnitude aggregation functions in CCC and enrichment plots
+- fix: enhance center limit calculation with quantile bounds in FeatureStatPlot
+- feat(EnrichmentPlot): `cutoff` marks cells only — asterisks on heatmaps, grey-out for dot/lollipop/comparison, a dashed line for bar — and never changes which rows are displayed. Row and term selection is controlled by `order_by` (rank order, defaulting to the detected significance column `sig_metric`), `select` (row predicate), and `top_term` (top N rows per group); `select` can use the package-supplied `.row_number`/`.n_rows` (rows overall) and `.term_rank` (terms overall, keeping every row of a term), while the significance column used by `cutoff` is selected by `sig_metric`, which defaults to `p.adjust` for both clusterProfiler and enrichR input. The two-part `metric = "color:sig"` form still works but is deprecated in favour of `metric` plus `sig_metric`.
+
+## Version 0.9.0
+
+- deps: upgrade scRepertoire to v2.7.3 (#38)
+- deps: bump Giotto to latest version (#37)
+- fix(check): declare the NSE column; render notebook HTML in CI instead of committing it
+- docs(CellVelocityPlot): document the arguments plotthis actually accepts
+- ci: run the notebook render step with bash, not Rscript
+
 ## Version 0.8.2
 
 - feat(EnrichmentPlot): support `metric = "color:sig"` (e.g. `"zScore:p.adjust"`) so cells are colored by one column while `cutoff`/marking is governed by another; terms failing the cutoff in every group are dropped (a term significant in any group is kept in all groups; dot/lollipop/comparison keep them all and show them gray), and `top_term` ranks by the coloring column (smallest for p-value columns, largest otherwise); grey-out follows the significance column via plotthis' new `fill_cutoff_by`

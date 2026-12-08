@@ -59,73 +59,137 @@
 #' so that more significant terms have higher values on the plot. The transformed
 #' metric is stored internally as \code{.metric}. Other columns are used as-is.
 #'
-#' \code{metric} accepts \code{"color_column:significance_column"}. The first
-#' column drives the fill color and the \code{top_term} selection; the second
-#' drives \code{cutoff}, which both drops the terms failing it and marks the
-#' surviving ones. Both columns are transformed independently, so
-#' \code{metric = "zScore:p.adjust"} colors cells by raw \code{zScore}, keeps
-#' only the terms with \code{p.adjust < cutoff}, and marks them. A single column
-#' is shorthand for \code{"column:column"}, so \code{metric = "p.adjust"} marks
-#' cells by \code{p.adjust} without filtering.
+#' \code{metric} is the supported way to give the coloring column, with
+#' \code{sig_metric} naming the significance column. For example,
+#' \code{metric = "zScore", sig_metric = "p.adjust"} colors cells by raw
+#' \code{zScore} and marks the ones with \code{p.adjust < cutoff}; both columns
+#' are transformed independently. A single metric without \code{sig_metric}
+#' behaves like \code{"column:p.adjust"} (see \code{sig_metric}). The older
+#' \code{metric = "color_column:significance_column"} form
+#' (e.g. \code{"zScore:p.adjust"}) still works, but it is deprecated and emits
+#' a warning. Row selection is governed by \code{order_by}, not by
+#' \code{metric}.
 #'
 #' For "bar", "dot", "lollipop", "comparison", and "heatmap" plot types,
 #' \code{GeneRatio} (stored as strings like \code{"38/225"}) and \code{BgRatio}
 #' are automatically converted to numeric ratios.
 #'
 #' @section Term ordering and selection:
-#' For each unique combination of \code{split_by}, \code{group_by}, and
-#' \code{facet_by} levels, the function selects the \code{top_term} terms by
-#' the coloring metric (the first column of \code{metric}): the smallest values
-#' when it is a p-value column (\code{pvalue}, \code{p.adjust}, \code{qvalue}),
-#' and the largest values otherwise (e.g. \code{zScore}). This ensures that each
-#' facet or split shows its own most relevant terms rather than the globally
-#' most relevant ones. When a significance metric is given
-#' (\code{"coloring:sig"}) together with \code{cutoff}, terms that fail the
-#' cutoff in every group are dropped first (except for dot, lollipop, and
-#' comparison plots, which show them in gray); a term passing in any group is
-#' kept in all groups. The default \code{top_term} is 6 for most plot types
-#' and 100 for "enrichmap" (which benefits from showing more terms to reveal
-#' the network structure of gene set relationships).
+#' Rows are ranked once, before any selection, by \code{order_by}, which
+#' defaults to the detected significance column (\code{sig_metric}): a
+#' comma-separated list of \code{\link[dplyr:arrange]{dplyr::arrange()}}
+#' expressions. A bare column name is ordered ascending when it is a p-value
+#' column (\code{pvalue}, \code{p.adjust}, \code{qvalue}), enrichR's
+#' \code{P.value}/\code{Adjusted.P.value}, or \code{Rank}, and descending
+#' otherwise; wrap it in \code{desc()} (or use any other expression
+#' \code{arrange()} accepts) to control the direction explicitly. So
+#' \code{metric = "zScore", sig_metric = "qvalue"} ranks rows by \code{qvalue}
+#' unless \code{order_by} says otherwise. Two deterministic tie-breakers are
+#' appended when the user did not name them: the fill metric (descending) and
+#' \code{Description} (ascending). This makes \code{row_number()} stable.
+#'
+#' Selection then happens in one of two ways:
+#' \enumerate{
+#'   \item \code{select}, if given, keeps the rows where the predicate is
+#'     \code{TRUE}. It replaces \code{top_term}.
+#'   \item Otherwise \code{top_term} keeps the first \code{top_term} rows.
+#' }
+#' The predicate in \code{select} is evaluated per group, where a group is one
+#' combination of \code{split_by}, \code{group_by}, and \code{facet_by} levels.
+#' Inside it, \code{row_number()} counts rows within the group and \code{n()} is
+#' the group size. The package-supplied columns \code{.row_number} and
+#' \code{.n_rows} count across the whole table instead, so
+#' \code{select = ".row_number <= 2"} keeps two rows overall while
+#' \code{select = "row_number() <= 2"} keeps two rows per group.
+#' The package-supplied column \code{.term_rank} ranks each term
+#' (\code{Description}) once, on the incoming data before any selection: one
+#' rank per distinct term, by that term's best \code{sig_metric} value anywhere
+#' in the table (smallest first for p-value columns, largest first otherwise),
+#' with ties broken by \code{Description} ascending. It is therefore the rank
+#' among the incoming terms, not among the rows that survive \code{select} —
+#' no single-pass predicate can rank the survivors.
+#' \code{select = ".term_rank <= 10"} keeps the 10 best terms with every row of
+#' each kept.
+#'
+#' Conditions in one predicate all see the same pre-filter rows and intersect;
+#' a second condition does not renumber after the first. For example,
+#' \code{select = ".term_rank <= 10 & row_number() <= 3"} keeps the first three
+#' rows of each group for the top 10 terms.
+#'
+#' There are four ways to select terms, from narrowest to broadest scope:
+#' \itemize{
+#'   \item \code{top_term} — the first N \strong{rows} in each
+#'     \code{split_by}/\code{group_by}/\code{facet_by} group.
+#'   \item \code{select} — a predicate over the same grouped rows.
+#'   \item \code{.row_number}/\code{.n_rows} — the same predicate, counted
+#'     across the whole table, to select rows overall.
+#'   \item \code{.term_rank} — the same predicate, ranking \strong{terms}
+#'     overall and keeping every row of each selected term.
+#' }
+#' A row is one term in one group, so \code{top_term = 10} and
+#' \code{select = ".term_rank <= 10"} count different things when terms occur
+#' in several groups.
+#'
+#' \code{cutoff} marks cells and never changes which rows are displayed; row and
+#' term selection is the job of \code{order_by}, \code{select}, and
+#' \code{top_term} (see \code{cutoff}).
 #'
 #' @param data A data frame with enrichment results. Must be the output of a
 #'   \pkg{clusterProfiler} function (\code{enrichGO}, \code{enrichKEGG},
 #'   \code{enrichPathway}, \code{enrichWP}, etc.) or an \pkg{enrichR} result
 #'   processed through \code{plotthis::prepare_enrichr_result()}. The function
 #'   auto-detects the format based on column names.
-#' @param top_term Integer. Number of top terms to display per group/facet
-#'   combination, ranked by the coloring metric: smallest values for p-value
-#'   columns, largest values otherwise. Default: \code{6} for all plot types
-#'   except \code{"enrichmap"} which defaults to \code{100}. Note that terms are
-#'   not filtered globally — the top terms are selected independently within each
-#'   combination of \code{split_by}, \code{group_by}, and \code{facet_by} levels.
+#' @param top_term Integer. Number of rows to keep per combination of
+#'   \code{split_by}, \code{group_by}, and \code{facet_by} levels, after
+#'   ordering by \code{order_by}. Default: \code{6} for all plot types except
+#'   \code{"enrichmap"} which defaults to \code{100}. Ignored with a warning
+#'   when \code{select} is supplied. See the \emph{Term ordering and selection}
+#'   section.
+#' @param order_by Character. Comma-separated
+#'   \code{\link[dplyr:arrange]{dplyr::arrange()}} expressions used to rank rows
+#'   before selection. A bare p-value column (\code{pvalue}, \code{p.adjust},
+#'   \code{qvalue}), enrichR's \code{P.value}/\code{Adjusted.P.value}, or
+#'   \code{Rank} is ordered ascending, any other bare column descending;
+#'   explicit expressions such as \code{"desc(zScore)"} are used as-is. The fill
+#'   metric (descending) and \code{Description} (ascending) are appended as
+#'   tie-breakers when not already named. Default: \code{NULL}, which uses the
+#'   detected significance column (\code{sig_metric}).
+#' @param select Character. A row-level predicate evaluated with
+#'   \code{\link[dplyr:filter]{dplyr::filter()}} after ordering, per
+#'   \code{split_by}/\code{group_by}/\code{facet_by} group. It may reference any
+#'   column plus \code{row_number()}, \code{n()}, \code{.row_number},
+#'   \code{.n_rows}, and \code{.term_rank}. For example,
+#'   \code{"row_number() <= 2"} keeps two rows per group,
+#'   \code{".row_number <= 2"} keeps two rows overall, and
+#'   \code{".term_rank <= 10"} keeps the 10 best terms with all of their rows.
+#'   Conditions are applied to the same rows, so a second condition does not
+#'   renumber after the first. When supplied, it replaces \code{top_term}.
+#'   Default: \code{NULL}.
 #' @param plot_type Character. The type of plot to generate. One of:
 #'   \code{"bar"}, \code{"dot"}, \code{"lollipop"}, \code{"network"},
 #'   \code{"enrichmap"}, \code{"wordcloud"}, \code{"comparison"}, or
 #'   \code{"heatmap"}. See the Description section for guidance on choosing a
 #'   plot type. Default: \code{"bar"}.
 #' @param metric Character. The column name in \code{data} to use for coloring
-#'   terms, or two column names separated by \code{":"} to use one column for
-#'   coloring and another for significance. \code{"p.adjust"} (default),
-#'   \code{"pvalue"}, and \code{"qvalue"} are transformed with
-#'   \eqn{-log_{10}} so that more significant terms have higher values; other
-#'   columns are used as-is. With \code{"zScore:p.adjust"}, cells are colored by
-#'   \code{zScore} while \code{cutoff} is applied to \code{p.adjust}. A single
-#'   column is shorthand for \code{"column:column"}. See the
-#'   \emph{Metric transformation} section.
+#'   terms. \code{"p.adjust"} (default), \code{"pvalue"}, and \code{"qvalue"}
+#'   are transformed with \eqn{-log_{10}} so that more significant terms have
+#'   higher values; other columns are used as-is. Use \code{sig_metric} to mark
+#'   by a different significance column. The deprecated two-column form
+#'   \code{"color:significance"} (e.g. \code{"zScore:p.adjust"}) still works but
+#'   warns; use \code{metric = "zScore", sig_metric = "p.adjust"} instead. A
+#'   single column without \code{sig_metric} is shorthand for
+#'   \code{"column:p.adjust"} (the significance column is resolved as described
+#'   for \code{sig_metric}). See the \emph{Metric transformation} section.
 #' @param cutoff Numeric. A significance threshold applied to the significance
-#'   metric (the column after \code{":"} in \code{metric}, or \code{metric}
-#'   itself when no modifier is given). Default: \code{NULL} (no marking).
-#'   When \code{metric} supplies a separate significance metric, a term failing
-#'   the cutoff in every group is dropped before \code{top_term} selection. A
-#'   term that passes in at least one group is kept in all of them, so its
-#'   cells are not left empty. Dot, lollipop, and comparison plots are the
-#'   exception: they show insignificant terms in gray, so nothing is dropped.
-#'   The behavior on the plot itself depends on \code{plot_type}:
+#'   metric (\code{sig_metric}). It \strong{marks} cells and never changes which
+#'   rows are displayed; filtering is the job of \code{select}, \code{top_term},
+#'   and \code{.term_rank}. Default: \code{NULL} (no marking).
+#'   The mark depends on \code{plot_type}:
 #'   \itemize{
 #'     \item \code{"bar"} — Adds a vertical dashed line at the transformed cutoff
 #'       (e.g., \eqn{-log_{10}(0.05)}). No line is drawn when the significance
 #'       metric differs from the coloring metric, since it would sit on a
-#'       different scale; terms are still filtered.
+#'       different scale.
 #'     \item \code{"dot"}, \code{"lollipop"}, \code{"comparison"} — Terms that
 #'       fail the cutoff are colored gray with the legend label from
 #'       \code{fill_cutoff_name}, while fill color still follows the coloring
@@ -134,13 +198,24 @@
 #'       significance metric passes the cutoff, plus a legend entry labelled
 #'       \code{"<significance metric> < <cutoff>"} (legend title from
 #'       \code{label_name}, default \code{"Significance"}).
-#'     \item \code{"network"}, \code{"enrichmap"}, \code{"wordcloud"} — Nothing
-#'       is marked on the plot; terms are still filtered when a significance
-#'       metric is given.
+#'     \item \code{"network"}, \code{"enrichmap"}, \code{"wordcloud"} — Not
+#'       supported: these plots draw no cell to mark, so a non-\code{NULL}
+#'       \code{cutoff} raises an error.
 #'   }
-#'   Without a separate significance metric, this parameter only marks terms —
-#'   it does not filter them. Use
-#'   \code{top_term} to control how many terms are shown.
+#'   The displayed rows are identical to the same call with \code{cutoff = NULL}:
+#'   a term that fails the cutoff everywhere is still plotted, just without a
+#'   mark. Use \code{select} (e.g., \code{select = ".term_rank <= 10"}),
+#'   \code{top_term}, or \code{order_by} to choose which terms are shown.
+#' @param sig_metric Character. The significance column used by \code{cutoff}.
+#'   This is the supported alternative to the deprecated
+#'   \code{"color:significance"} form of \code{metric}, and it wins when both
+#'   are given. When \code{NULL}, a \code{":column"} suffix on \code{metric} is
+#'   used (with a deprecation warning); otherwise the function picks the first
+#'   of \code{p.adjust}, \code{Adjusted.P.value}, \code{qvalue}, \code{pvalue}
+#'   and \code{P.value} that the data has (falling back to the coloring metric).
+#'   It also provides the default \code{order_by}. This makes a single metric
+#'   behave like \code{"column:p.adjust"} for both \pkg{clusterProfiler} and
+#'   \pkg{enrichR} input. Default: \code{NULL}.
 #' @param x_by Character. Column name(s) to use for the x-axis. Works only for
 #'   \code{"dot"} and \code{"lollipop"} plot types. Default: \code{NULL}
 #'   (defaults to \code{"GeneRatio"} internally).
@@ -225,8 +300,12 @@
 #'     \code{Adjusted.P.value} columns. If your enrichR results came from a
 #'     different pipeline, pre-process them with
 #'     \code{plotthis::prepare_enrichr_result()}.
-#'   \item The \code{cutoff} parameter only \strong{marks} terms — it does not
-#'     filter them. To reduce the number of displayed terms, use \code{top_term}.
+#'   \item The \code{cutoff} parameter only \strong{marks} cells; it never
+#'     changes which rows are displayed. To choose which rows or terms are
+#'     displayed, use \code{select}, \code{top_term}, or \code{.term_rank}.
+#'   \item The package-supplied columns \code{.row_number}, \code{.n_rows}, and
+#'     \code{.term_rank} are added to \code{data} for \code{select}. Any columns
+#'     with those names already in \code{data} are overwritten.
 #'   \item \code{GeneRatio} strings (e.g., \code{"38/225"}) and \code{BgRatio}
 #'     strings are automatically converted to numeric values by dividing the
 #'     numerator by the denominator.
@@ -254,7 +333,7 @@
 #' \code{\link[plotthis:show_palettes]{plotthis::show_palettes()}}
 #' @importFrom rlang sym syms
 #' @importFrom stringr str_wrap
-#' @importFrom dplyr %>% group_by slice_min ungroup
+#' @importFrom dplyr %>%
 #' @importFrom plotthis BarPlot DotPlot LollipopPlot EnrichNetwork EnrichMap WordCloudPlot Heatmap
 #' @export
 #' @examples
@@ -274,9 +353,32 @@
 #'
 #' # Color by zScore, and mark the cells whose p.adjust passes the cutoff
 #' EnrichmentPlot(enrich_example, plot_type = "heatmap", group_by = "Group",
-#'  metric = "zScore:p.adjust", cutoff = 0.05)
+#'  metric = "zScore", sig_metric = "p.adjust", cutoff = 0.05)
 #' EnrichmentPlot(enrich_example, plot_type = "dot",
-#'  metric = "zScore:p.adjust", cutoff = 1e-10)
+#'  metric = "zScore", sig_metric = "p.adjust", cutoff = 1e-9)
+#'
+#' # Rows are ranked by the significance column unless `order_by` says otherwise
+#' EnrichmentPlot(enrich_example, plot_type = "bar", top_term = 10,
+#'  order_by = "desc(zScore)")
+#'
+#' # `select` is a predicate over the ranked rows. `row_number()` counts within
+#' # each group and `n()` is the group size
+#' EnrichmentPlot(enrich_example, plot_type = "heatmap", group_by = "Group",
+#'  select = "row_number() <= 2")
+#' EnrichmentPlot(enrich_example, plot_type = "heatmap", group_by = "Group",
+#'  select = "row_number() <= 0.5 * n()")
+#'
+#' # `.row_number` counts across the whole table instead of per group
+#' EnrichmentPlot(enrich_example, plot_type = "heatmap", group_by = "Group",
+#'  select = ".row_number <= 10")
+#'
+#' # `.term_rank` keeps the N best terms together with all of their cells
+#' EnrichmentPlot(enrich_example, plot_type = "heatmap", group_by = "Group",
+#'  select = ".term_rank <= 5")
+#'
+#' # `cutoff` only marks cells: it never removes rows, even when nothing passes
+#' EnrichmentPlot(enrich_example, plot_type = "heatmap", group_by = "Group",
+#'  metric = "zScore", sig_metric = "p.adjust", cutoff = 1e-9)
 #'
 #' # Multiple databases#'
 #' EnrichmentPlot(enrich_multidb_example, facet_by = "Database", facet_nrow = 2)
@@ -298,6 +400,7 @@ EnrichmentPlot <- function(
     character_width = 50, expand = NULL, word_type = c("term", "feature"),
     split_by = NULL, split_by_sep = "_", facet_by = NULL, facet_scales = NULL,
     group_by = NULL, group_by_sep = "_", metric = "p.adjust", cutoff = NULL,
+    sig_metric = NULL, order_by = NULL, select = NULL,
     palette = "Spectral", xlab = NULL, ylab = NULL,
     ...
 ) {
@@ -336,49 +439,142 @@ EnrichmentPlot <- function(
     descr_col <- check_columns(data, descr_col, force_factor = TRUE)
 
     p_metrics <- c("pvalue", "p.adjust", "qvalue")
+    # Bare columns ordered ascending: p-value columns (including enrichR's)
+    # and `Rank` (where 1 is the best term).
+    ascending_metrics <- c(p_metrics, "Adjusted.P.value", "P.value", "Rank")
     metric <- strsplit(metric, ":", fixed = TRUE)[[1]]
     if (length(metric) > 2) {
         stop("[EnrichmentPlot] 'metric' must be 'column' or 'column:column'.")
     }
     fill_metric <- metric[1]
-    has_sig_metric <- length(metric) == 2
-    sig_metric <- if (has_sig_metric) metric[2] else fill_metric
+    # The significance column is independent of the number of metrics: the
+    # `sig_metric` argument wins, then the deprecated "color:sig" suffix, then
+    # the first p-value column the input has (p.adjust for both supported
+    # formats). A single metric therefore behaves like "<column>:p.adjust".
+    if (length(metric) == 2) {
+        warning(
+            "[EnrichmentPlot] 'metric = \"<col>:<sig>\"' is deprecated; use 'metric' plus 'sig_metric' instead.",
+            immediate. = TRUE
+        )
+    }
+    sig_metric <- if (!is.null(sig_metric)) {
+        sig_metric
+    } else if (length(metric) == 2) {
+        metric[2]
+    } else {
+        candidates <- intersect(
+            c("p.adjust", "Adjusted.P.value", "qvalue", "pvalue", "P.value"),
+            colnames(data)
+        )
+        if (length(candidates)) candidates[1] else fill_metric
+    }
     if (!sig_metric %in% colnames(data)) {
         stop("[EnrichmentPlot] Significance metric '", sig_metric, "' not found in data.")
     }
+    # Rank by the significance column unless told otherwise.
+    order_by <- order_by %||% sig_metric
     metric_label <- if (fill_metric %in% p_metrics) {
         paste0("-log10(", fill_metric, ")")
     } else {
         fill_metric
     }
+    # The raw cutoff on the scale of `.sig_metric` (p-value columns are plotted
+    # as -log10).
+    sig_cutoff <- if (!is.null(cutoff) && sig_metric %in% p_metrics) -log10(cutoff) else cutoff
 
-    # A separate significance metric makes the cutoff a filter, not just a mark.
-    # Dot/lollipop/comparison can show insignificant terms in gray, so keep them.
-    if (has_sig_metric && !is.null(cutoff) &&
-            !plot_type %in% c("dot", "lollipop", "comparison")) {
-        # Keep a term in every group as long as it passes the cutoff in one of
-        # them, so its cells in the other groups are not left empty.
-        sig_terms <- unique(data[[descr_col]][data[[sig_metric]] < cutoff])
-        data <- data[data[[descr_col]] %in% sig_terms, , drop = FALSE]
-        if (nrow(data) == 0) {
-            stop(
-                "[EnrichmentPlot] No terms pass the cutoff: ",
-                sig_metric, " < ", cutoff, "."
-            )
-        }
+    if (!is.null(cutoff) && plot_type %in% c("network", "enrichmap", "wordcloud")) {
+        stop(
+            "[EnrichmentPlot] `cutoff` only marks cells, which the '", plot_type,
+            "' plot does not draw. Use `select` or `top_term` to choose terms."
+        )
     }
 
-    top_term <- top_term %||% ifelse(plot_type == "enrichmap", 100 , 6)
-    # Keep the top terms for each split_by, group_by, and facet_by.
-    # Smallest values for p-value metrics; largest otherwise.
-    slice_terms <- if (fill_metric %in% p_metrics) slice_min else slice_max
-    if (!is.null(split_by) || !is.null(group_by) || !is.null(facet_by)) {
-        data <- data %>%
-            group_by(!!!syms(unique(c(split_by, group_by, facet_by)))) %>%
-            slice_terms(!!sym(fill_metric), n = top_term, with_ties = FALSE) %>%
-            ungroup()
+    top_term_supplied <- !missing(top_term) && !is.null(top_term)
+    top_term <- top_term %||% ifelse(plot_type == "enrichmap", 100, 6)
+
+    # Rank the rows once so that `row_number()` is deterministic. Bare
+    # ascending metrics (p-value columns and Rank) are ordered ascending;
+    # every other bare column descending.
+    # Wrap in `list()` so the comma-separated expressions are parsed as
+    # separate arguments, including expressions that contain commas.
+    order_exprs <- as.list(
+        rlang::parse_expr(paste0("list(", paste(order_by, collapse = ", "), ")"))
+    )[-1]
+    order_vars <- unique(unlist(lapply(order_exprs, all.vars)))
+    unknown_order <- setdiff(order_vars, colnames(data))
+    if (length(unknown_order) > 0) {
+        stop(
+            "[EnrichmentPlot] `order_by` refers to column(s) not found in data: ",
+            paste(unknown_order, collapse = ", "), "."
+        )
+    }
+    order_exprs <- lapply(order_exprs, function(expr) {
+        if (is.symbol(expr) && !as.character(expr) %in% ascending_metrics) {
+            rlang::expr(dplyr::desc(!!expr))
+        } else {
+            expr
+        }
+    })
+    if (!fill_metric %in% order_vars) {
+        order_exprs <- c(
+            order_exprs,
+            list(rlang::expr(dplyr::desc(!!rlang::sym(fill_metric))))
+        )
+        order_vars <- c(order_vars, fill_metric)
+    }
+    if (!descr_col %in% order_vars) {
+        order_exprs <- c(
+            order_exprs,
+            list(rlang::expr(as.character(!!rlang::sym(descr_col))))
+        )
+    }
+    data <- dplyr::arrange(data, !!!order_exprs)
+    # `.row_number`/`.n_rows` count across the whole table, outside any group.
+    data <- dplyr::mutate(
+        data, .row_number = dplyr::row_number(), .n_rows = dplyr::n()
+    )
+    # `.term_rank` ranks each term once, on the incoming data and before any
+    # selection: by the term's best significance value across the whole table
+    # (smallest first for p-value columns, largest first otherwise), with
+    # Description ascending breaking ties.
+    sig_values <- data[[sig_metric]]
+    if (sig_metric %in% p_metrics) {
+        sig_values <- -log10(sig_values)
+    }
+    term_best <- tapply(
+        sig_values, as.character(data[[descr_col]]),
+        function(x) if (all(is.na(x))) NA_real_ else max(x, na.rm = TRUE)
+    )
+    term_order <- order(-term_best, names(term_best), na.last = TRUE)
+    data$.term_rank <- match(
+        as.character(data[[descr_col]]), names(term_best)[term_order]
+    )
+
+    grouping_cols <- unique(c(split_by, group_by, facet_by))
+    filter_rows <- function(expr) {
+        if (length(grouping_cols) > 0) {
+            data <- dplyr::group_by(data, !!!syms(grouping_cols))
+        }
+        data <- dplyr::filter(data, !!expr)
+        dplyr::ungroup(data)
+    }
+
+    if (!is.null(select)) {
+        if (is.numeric(select)) {
+            stop(
+                "[EnrichmentPlot] `select` must be a logical predicate, not a number. ",
+                "Use `top_term` to keep the top N rows."
+            )
+        }
+        if (top_term_supplied) {
+            warning(
+                "[EnrichmentPlot] `select` is supplied; `top_term` is ignored.",
+                immediate. = TRUE
+            )
+        }
+        data <- filter_rows(rlang::parse_expr(select))
     } else {
-        data <- data %>% slice_terms(!!sym(fill_metric), n = top_term, with_ties = FALSE)
+        data <- filter_rows(rlang::expr(dplyr::row_number() <= !!top_term))
     }
 
     # preprocessing
@@ -392,11 +588,6 @@ EnrichmentPlot <- function(
             data$.sig_metric <- -log10(data[[sig_metric]])
         } else {
             data$.sig_metric <- data[[sig_metric]]
-        }
-        if (!is.null(cutoff) && sig_metric %in% p_metrics) {
-            sig_cutoff <- -log10(cutoff)
-        } else {
-            sig_cutoff <- cutoff
         }
         if (plot_type != "heatmap") {
             # we lost order?
@@ -428,32 +619,32 @@ EnrichmentPlot <- function(
         } else {
             legend <- paste0(sig_metric, " < ", cutoff)
             hm_args$cell_type <- "label"
+            # plotthis names the heatmap columns "<split level> // <group>" (and the rows
+            # "<row split> // <description>") through `unite(sep = " // ")`, so the
+            # significance matrix has to use the same keys. Keying it by `group_by` alone
+            # paints a significant cell into the split panel where that term has no data
+            # at all. `i`/`j` index the displayed (clustered) matrix, so they can't be
+            # used here, and `pindex()` does not undo clustering either.
+            split_keys <- function(split_by, column_by, concat_sep) {
+                split_by <- unique(split_by)
+                if (length(split_by) > 1) {
+                    # plotthis concatenates multiple split columns first
+                    split_by <- paste(split_by, collapse = concat_sep)
+                }
+                unique(c(split_by, column_by))
+            }
+            row_keys <- split_keys(
+                dots$rows_split_by, descr_col,
+                dots$rows_split_by_sep %||% "_"
+            )
             if (sig_metric == fill_metric) {
                 hm_args$label <- function(x) {
                     if (isTRUE(x > sig_cutoff)) list("*", legend = legend) else NA
                 }
             } else {
-                # plotthis names the heatmap columns "<split level> // <group>" (and the rows
-                # "<row split> // <description>") through `unite(sep = " // ")`, so the
-                # significance matrix has to use the same keys. Keying it by `group_by` alone
-                # paints a significant cell into the split panel where that term has no data
-                # at all. `i`/`j` index the displayed (clustered) matrix, so they can't be
-                # used here, and `pindex()` does not undo clustering either.
-                split_keys <- function(split_by, column_by, concat_sep) {
-                    split_by <- unique(split_by)
-                    if (length(split_by) > 1) {
-                        # plotthis concatenates multiple split columns first
-                        split_by <- paste(split_by, collapse = concat_sep)
-                    }
-                    unique(c(split_by, column_by))
-                }
                 col_keys <- split_keys(
                     dots$columns_split_by, group_by,
                     dots$columns_split_by_sep %||% "_"
-                )
-                row_keys <- split_keys(
-                    dots$rows_split_by, descr_col,
-                    dots$rows_split_by_sep %||% "_"
                 )
                 sig_mat <- data %>%
                     select(all_of(c(col_keys, row_keys, ".sig_metric"))) %>%
@@ -499,7 +690,7 @@ EnrichmentPlot <- function(
             if (!is.null(cutoff)) {
                 warning(
                     "[EnrichmentPlot] No cutoff line is drawn for bar plots when the significance metric ",
-                    "differs from the fill metric; terms failing the cutoff are still dropped.", immediate. = TRUE
+                    "differs from the fill metric.", immediate. = TRUE
                 )
             }
             add_line <- NULL
@@ -576,7 +767,7 @@ EnrichmentPlot <- function(
         if (!is.null(group_by)) {
             stop("'group_by' is not supported for Enrichment enrichmap plot. Use 'facet_by'/'split_by' to split the plots.")
         }
-        EnrichMap(data, in_form = "clusterProfiler", character_width = character_width, split_by = split_by,
+        EnrichMap(data, in_form = "clusterProfiler", character_width = character_width, split_by = split_by, top_term = top_term,
             facet_by = facet_by, facet_scales = facet_scales, metric = fill_metric, palette = palette, xlab = xlab, ylab = ylab, ...)
     } else if (plot_type == "wordcloud") {
         if (!is.null(group_by)) {
