@@ -75,7 +75,7 @@ plotting function."><meta property="og:image" content="https://pwwang.github.io/
 
     <a class="navbar-brand me-2" href="../index.html">scplotter</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0-3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0-4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -183,6 +183,9 @@ plotting function.</p>
 <span>  group_by_sep <span class="op">=</span> <span class="st">"_"</span>,</span>
 <span>  metric <span class="op">=</span> <span class="st">"p.adjust"</span>,</span>
 <span>  cutoff <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  sig_metric <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  order_by <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  select <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  palette <span class="op">=</span> <span class="st">"Spectral"</span>,</span>
 <span>  xlab <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  ylab <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -203,12 +206,12 @@ auto-detects the format based on column names.</p></dd>
 
 
 <dt id="arg-top-term">top_term<a class="anchor" aria-label="anchor" href="#arg-top-term"></a></dt>
-<dd><p>Integer. Number of top terms to display per group/facet
-combination, ranked by the coloring metric: smallest values for p-value
-columns, largest values otherwise. Default: <code>6</code> for all plot types
-except <code>"enrichmap"</code> which defaults to <code>100</code>. Note that terms are
-not filtered globally — the top terms are selected independently within each
-combination of <code>split_by</code>, <code>group_by</code>, and <code>facet_by</code> levels.</p></dd>
+<dd><p>Integer. Number of rows to keep per combination of
+<code>split_by</code>, <code>group_by</code>, and <code>facet_by</code> levels, after
+ordering by <code>order_by</code>. Default: <code>6</code> for all plot types except
+<code>"enrichmap"</code> which defaults to <code>100</code>. Ignored with a warning
+when <code>select</code> is supplied. See the <em>Term ordering and selection</em>
+section.</p></dd>
 
 
 <dt id="arg-plot-type">plot_type<a class="anchor" aria-label="anchor" href="#arg-plot-type"></a></dt>
@@ -314,29 +317,26 @@ Default: <code>"_"</code>.</p></dd>
 
 <dt id="arg-metric">metric<a class="anchor" aria-label="anchor" href="#arg-metric"></a></dt>
 <dd><p>Character. The column name in <code>data</code> to use for coloring
-terms, or two column names separated by <code>":"</code> to use one column for
-coloring and another for significance. <code>"p.adjust"</code> (default),
-<code>"pvalue"</code>, and <code>"qvalue"</code> are transformed with
-\(-log_{10}\) so that more significant terms have higher values; other
-columns are used as-is. With <code>"zScore:p.adjust"</code>, cells are colored by
-<code>zScore</code> while <code>cutoff</code> is applied to <code>p.adjust</code>. A single
-column is shorthand for <code>"column:column"</code>. See the
-<em>Metric transformation</em> section.</p></dd>
+terms. <code>"p.adjust"</code> (default), <code>"pvalue"</code>, and <code>"qvalue"</code>
+are transformed with \(-log_{10}\) so that more significant terms have
+higher values; other columns are used as-is. Use <code>sig_metric</code> to mark
+by a different significance column. The deprecated two-column form
+<code>"color:significance"</code> (e.g. <code>"zScore:p.adjust"</code>) still works but
+warns; use <code>metric = "zScore", sig_metric = "p.adjust"</code> instead. A
+single column without <code>sig_metric</code> is shorthand for
+<code>"column:p.adjust"</code> (the significance column is resolved as described
+for <code>sig_metric</code>). See the <em>Metric transformation</em> section.</p></dd>
 
 
 <dt id="arg-cutoff">cutoff<a class="anchor" aria-label="anchor" href="#arg-cutoff"></a></dt>
 <dd><p>Numeric. A significance threshold applied to the significance
-metric (the column after <code>":"</code> in <code>metric</code>, or <code>metric</code>
-itself when no modifier is given). Default: <code>NULL</code> (no marking).
-When <code>metric</code> supplies a separate significance metric, a term failing
-the cutoff in every group is dropped before <code>top_term</code> selection. A
-term that passes in at least one group is kept in all of them, so its
-cells are not left empty. Dot, lollipop, and comparison plots are the
-exception: they show insignificant terms in gray, so nothing is dropped.
-The behavior on the plot itself depends on <code>plot_type</code>:</p><ul><li><p><code>"bar"</code> — Adds a vertical dashed line at the transformed cutoff
+metric (<code>sig_metric</code>). It <strong>marks</strong> cells and never changes which
+rows are displayed; filtering is the job of <code>select</code>, <code>top_term</code>,
+and <code>.term_rank</code>. Default: <code>NULL</code> (no marking).
+The mark depends on <code>plot_type</code>:</p><ul><li><p><code>"bar"</code> — Adds a vertical dashed line at the transformed cutoff
 (e.g., \(-log_{10}(0.05)\)). No line is drawn when the significance
 metric differs from the coloring metric, since it would sit on a
-different scale; terms are still filtered.</p></li>
+different scale.</p></li>
 <li><p><code>"dot"</code>, <code>"lollipop"</code>, <code>"comparison"</code> — Terms that
 fail the cutoff are colored gray with the legend label from
 <code>fill_cutoff_name</code>, while fill color still follows the coloring
@@ -345,12 +345,52 @@ metric.</p></li>
 significance metric passes the cutoff, plus a legend entry labelled
 <code>"&lt;significance metric&gt; &lt; &lt;cutoff&gt;"</code> (legend title from
 <code>label_name</code>, default <code>"Significance"</code>).</p></li>
-<li><p><code>"network"</code>, <code>"enrichmap"</code>, <code>"wordcloud"</code> — Nothing
-is marked on the plot; terms are still filtered when a significance
-metric is given.</p></li>
-</ul><p>Without a separate significance metric, this parameter only marks terms —
-it does not filter them. Use
-<code>top_term</code> to control how many terms are shown.</p></dd>
+<li><p><code>"network"</code>, <code>"enrichmap"</code>, <code>"wordcloud"</code> — Not
+supported: these plots draw no cell to mark, so a non-<code>NULL</code>
+<code>cutoff</code> raises an error.</p></li>
+</ul><p>The displayed rows are identical to the same call with <code>cutoff = NULL</code>:
+a term that fails the cutoff everywhere is still plotted, just without a
+mark. Use <code>select</code> (e.g., <code>select = ".term_rank &lt;= 10"</code>),
+<code>top_term</code>, or <code>order_by</code> to choose which terms are shown.</p></dd>
+
+
+<dt id="arg-sig-metric">sig_metric<a class="anchor" aria-label="anchor" href="#arg-sig-metric"></a></dt>
+<dd><p>Character. The significance column used by <code>cutoff</code>.
+This is the supported alternative to the deprecated
+<code>"color:significance"</code> form of <code>metric</code>, and it wins when both
+are given. When <code>NULL</code>, a <code>":column"</code> suffix on <code>metric</code> is
+used (with a deprecation warning); otherwise the function picks the first
+of <code>p.adjust</code>, <code>Adjusted.P.value</code>, <code>qvalue</code>, <code>pvalue</code>
+and <code>P.value</code> that the data has (falling back to the coloring metric).
+It also provides the default <code>order_by</code>. This makes a single metric
+behave like <code>"column:p.adjust"</code> for both <span class="pkg">clusterProfiler</span> and
+<span class="pkg">enrichR</span> input. Default: <code>NULL</code>.</p></dd>
+
+
+<dt id="arg-order-by">order_by<a class="anchor" aria-label="anchor" href="#arg-order-by"></a></dt>
+<dd><p>Character. Comma-separated
+<code><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">dplyr::arrange()</a></code> expressions used to rank rows
+before selection. A bare p-value column (<code>pvalue</code>, <code>p.adjust</code>,
+<code>qvalue</code>), enrichR's <code>P.value</code>/<code>Adjusted.P.value</code>, or
+<code>Rank</code> is ordered ascending, any other bare column descending;
+explicit expressions such as <code>"desc(zScore)"</code> are used as-is. The fill
+metric (descending) and <code>Description</code> (ascending) are appended as
+tie-breakers when not already named. Default: <code>NULL</code>, which uses the
+detected significance column (<code>sig_metric</code>).</p></dd>
+
+
+<dt id="arg-select">select<a class="anchor" aria-label="anchor" href="#arg-select"></a></dt>
+<dd><p>Character. A row-level predicate evaluated with
+<code><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">dplyr::filter()</a></code> after ordering, per
+<code>split_by</code>/<code>group_by</code>/<code>facet_by</code> group. It may reference any
+column plus <code>row_number()</code>, <code>n()</code>, <code>.row_number</code>,
+<code>.n_rows</code>, and <code>.term_rank</code>. For example,
+<code>"row_number() &lt;= 2"</code> keeps two rows per group,
+<code>".row_number &lt;= 2"</code> keeps two rows overall, and
+<code>".term_rank &lt;= 10"</code> keeps the 10 best terms with all of their rows.
+Conditions are applied to the same rows, so a second condition does not
+renumber after the first. When supplied, it replaces <code>top_term</code>.
+Default: <code>NULL</code>.</p></dd>
 
 
 <dt id="arg-palette">palette<a class="anchor" aria-label="anchor" href="#arg-palette"></a></dt>
@@ -414,8 +454,12 @@ format. For <span class="pkg">enrichR</span> input, it must contain <code>P.valu
 <code>Adjusted.P.value</code> columns. If your enrichR results came from a
 different pipeline, pre-process them with
 <code><a href="https://pwwang.github.io/plotthis/reference/prepare_enrichr_result.html" class="external-link">plotthis::prepare_enrichr_result()</a></code>.</p></li>
-<li><p>The <code>cutoff</code> parameter only <strong>marks</strong> terms — it does not
-filter them. To reduce the number of displayed terms, use <code>top_term</code>.</p></li>
+<li><p>The <code>cutoff</code> parameter only <strong>marks</strong> cells; it never
+changes which rows are displayed. To choose which rows or terms are
+displayed, use <code>select</code>, <code>top_term</code>, or <code>.term_rank</code>.</p></li>
+<li><p>The package-supplied columns <code>.row_number</code>, <code>.n_rows</code>, and
+<code>.term_rank</code> are added to <code>data</code> for <code>select</code>. Any columns
+with those names already in <code>data</code> are overwritten.</p></li>
 <li><p><code>GeneRatio</code> strings (e.g., <code>"38/225"</code>) and <code>BgRatio</code>
 strings are automatically converted to numeric values by dividing the
 numerator by the denominator.</p></li>
@@ -454,14 +498,16 @@ format via <span class="pkg">plotthis</span>'s <code>prepare_enrichr_result()</c
 or <code>qvalue</code>), the function applies a \(-log_{10}\) transformation
 so that more significant terms have higher values on the plot. The transformed
 metric is stored internally as <code>.metric</code>. Other columns are used as-is.</p>
-<p><code>metric</code> accepts <code>"color_column:significance_column"</code>. The first
-column drives the fill color and the <code>top_term</code> selection; the second
-drives <code>cutoff</code>, which both drops the terms failing it and marks the
-surviving ones. Both columns are transformed independently, so
-<code>metric = "zScore:p.adjust"</code> colors cells by raw <code>zScore</code>, keeps
-only the terms with <code>p.adjust &lt; cutoff</code>, and marks them. A single column
-is shorthand for <code>"column:column"</code>, so <code>metric = "p.adjust"</code> marks
-cells by <code>p.adjust</code> without filtering.</p>
+<p><code>metric</code> is the supported way to give the coloring column, with
+<code>sig_metric</code> naming the significance column. For example,
+<code>metric = "zScore", sig_metric = "p.adjust"</code> colors cells by raw
+<code>zScore</code> and marks the ones with <code>p.adjust &lt; cutoff</code>; both columns
+are transformed independently. A single metric without <code>sig_metric</code>
+behaves like <code>"column:p.adjust"</code> (see <code>sig_metric</code>). The older
+<code>metric = "color_column:significance_column"</code> form
+(e.g. <code>"zScore:p.adjust"</code>) still works, but it is deprecated and emits
+a warning. Row selection is governed by <code>order_by</code>, not by
+<code>metric</code>.</p>
 <p>For "bar", "dot", "lollipop", "comparison", and "heatmap" plot types,
 <code>GeneRatio</code> (stored as strings like <code>"38/225"</code>) and <code>BgRatio</code>
 are automatically converted to numeric ratios.</p>
@@ -470,19 +516,54 @@ are automatically converted to numeric ratios.</p>
     <h2 id="term-ordering-and-selection">Term ordering and selection<a class="anchor" aria-label="anchor" href="#term-ordering-and-selection"></a></h2>
 
 
-<p>For each unique combination of <code>split_by</code>, <code>group_by</code>, and
-<code>facet_by</code> levels, the function selects the <code>top_term</code> terms by
-the coloring metric (the first column of <code>metric</code>): the smallest values
-when it is a p-value column (<code>pvalue</code>, <code>p.adjust</code>, <code>qvalue</code>),
-and the largest values otherwise (e.g. <code>zScore</code>). This ensures that each
-facet or split shows its own most relevant terms rather than the globally
-most relevant ones. When a significance metric is given
-(<code>"coloring:sig"</code>) together with <code>cutoff</code>, terms that fail the
-cutoff in every group are dropped first (except for dot, lollipop, and
-comparison plots, which show them in gray); a term passing in any group is
-kept in all groups. The default <code>top_term</code> is 6 for most plot types
-and 100 for "enrichmap" (which benefits from showing more terms to reveal
-the network structure of gene set relationships).</p>
+<p>Rows are ranked once, before any selection, by <code>order_by</code>, which
+defaults to the detected significance column (<code>sig_metric</code>): a
+comma-separated list of <code><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">dplyr::arrange()</a></code>
+expressions. A bare column name is ordered ascending when it is a p-value
+column (<code>pvalue</code>, <code>p.adjust</code>, <code>qvalue</code>), enrichR's
+<code>P.value</code>/<code>Adjusted.P.value</code>, or <code>Rank</code>, and descending
+otherwise; wrap it in <code>desc()</code> (or use any other expression
+<code>arrange()</code> accepts) to control the direction explicitly. So
+<code>metric = "zScore", sig_metric = "qvalue"</code> ranks rows by <code>qvalue</code>
+unless <code>order_by</code> says otherwise. Two deterministic tie-breakers are
+appended when the user did not name them: the fill metric (descending) and
+<code>Description</code> (ascending). This makes <code>row_number()</code> stable.</p>
+<p>Selection then happens in one of two ways:</p><ol><li><p><code>select</code>, if given, keeps the rows where the predicate is
+<code>TRUE</code>. It replaces <code>top_term</code>.</p></li>
+<li><p>Otherwise <code>top_term</code> keeps the first <code>top_term</code> rows.</p></li>
+</ol><p>The predicate in <code>select</code> is evaluated per group, where a group is one
+combination of <code>split_by</code>, <code>group_by</code>, and <code>facet_by</code> levels.
+Inside it, <code>row_number()</code> counts rows within the group and <code>n()</code> is
+the group size. The package-supplied columns <code>.row_number</code> and
+<code>.n_rows</code> count across the whole table instead, so
+<code>select = ".row_number &lt;= 2"</code> keeps two rows overall while
+<code>select = "row_number() &lt;= 2"</code> keeps two rows per group.
+The package-supplied column <code>.term_rank</code> ranks each term
+(<code>Description</code>) once, on the incoming data before any selection: one
+rank per distinct term, by that term's best <code>sig_metric</code> value anywhere
+in the table (smallest first for p-value columns, largest first otherwise),
+with ties broken by <code>Description</code> ascending. It is therefore the rank
+among the incoming terms, not among the rows that survive <code>select</code> —
+no single-pass predicate can rank the survivors.
+<code>select = ".term_rank &lt;= 10"</code> keeps the 10 best terms with every row of
+each kept.</p>
+<p>Conditions in one predicate all see the same pre-filter rows and intersect;
+a second condition does not renumber after the first. For example,
+<code>select = ".term_rank &lt;= 10 &amp; row_number() &lt;= 3"</code> keeps the first three
+rows of each group for the top 10 terms.</p>
+<p>There are four ways to select terms, from narrowest to broadest scope:</p><ul><li><p><code>top_term</code> — the first N <strong>rows</strong> in each
+<code>split_by</code>/<code>group_by</code>/<code>facet_by</code> group.</p></li>
+<li><p><code>select</code> — a predicate over the same grouped rows.</p></li>
+<li><p><code>.row_number</code>/<code>.n_rows</code> — the same predicate, counted
+across the whole table, to select rows overall.</p></li>
+<li><p><code>.term_rank</code> — the same predicate, ranking <strong>terms</strong>
+overall and keeping every row of each selected term.</p></li>
+</ul><p>A row is one term in one group, so <code>top_term = 10</code> and
+<code>select = ".term_rank &lt;= 10"</code> count different things when terms occur
+in several groups.</p>
+<p><code>cutoff</code> marks cells and never changes which rows are displayed; row and
+term selection is the job of <code>order_by</code>, <code>select</code>, and
+<code>top_term</code> (see <code>cutoff</code>).</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -518,32 +599,61 @@ the network structure of gene set relationships).</p>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Color by zScore, and mark the cells whose p.adjust passes the cutoff</span></span></span>
 <span class="r-in"><span><span class="fu">EnrichmentPlot</span><span class="op">(</span><span class="va">enrich_example</span>, plot_type <span class="op">=</span> <span class="st">"heatmap"</span>, group_by <span class="op">=</span> <span class="st">"Group"</span>,</span></span>
-<span class="r-in"><span> metric <span class="op">=</span> <span class="st">"zScore:p.adjust"</span>, cutoff <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span></span></span>
+<span class="r-in"><span> metric <span class="op">=</span> <span class="st">"zScore"</span>, sig_metric <span class="op">=</span> <span class="st">"p.adjust"</span>, cutoff <span class="op">=</span> <span class="fl">0.05</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="EnrichmentPlot-5.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="fu">EnrichmentPlot</span><span class="op">(</span><span class="va">enrich_example</span>, plot_type <span class="op">=</span> <span class="st">"dot"</span>,</span></span>
-<span class="r-in"><span> metric <span class="op">=</span> <span class="st">"zScore:p.adjust"</span>, cutoff <span class="op">=</span> <span class="fl">1e-10</span><span class="op">)</span></span></span>
+<span class="r-in"><span> metric <span class="op">=</span> <span class="st">"zScore"</span>, sig_metric <span class="op">=</span> <span class="st">"p.adjust"</span>, cutoff <span class="op">=</span> <span class="fl">1e-9</span><span class="op">)</span></span></span>
 <span class="r-plt img"><img src="EnrichmentPlot-6.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Rows are ranked by the significance column unless `order_by` says otherwise</span></span></span>
+<span class="r-in"><span><span class="fu">EnrichmentPlot</span><span class="op">(</span><span class="va">enrich_example</span>, plot_type <span class="op">=</span> <span class="st">"bar"</span>, top_term <span class="op">=</span> <span class="fl">10</span>,</span></span>
+<span class="r-in"><span> order_by <span class="op">=</span> <span class="st">"desc(zScore)"</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="EnrichmentPlot-7.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># `select` is a predicate over the ranked rows. `row_number()` counts within</span></span></span>
+<span class="r-in"><span><span class="co"># each group and `n()` is the group size</span></span></span>
+<span class="r-in"><span><span class="fu">EnrichmentPlot</span><span class="op">(</span><span class="va">enrich_example</span>, plot_type <span class="op">=</span> <span class="st">"heatmap"</span>, group_by <span class="op">=</span> <span class="st">"Group"</span>,</span></span>
+<span class="r-in"><span> select <span class="op">=</span> <span class="st">"row_number() &lt;= 2"</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="EnrichmentPlot-8.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span><span class="fu">EnrichmentPlot</span><span class="op">(</span><span class="va">enrich_example</span>, plot_type <span class="op">=</span> <span class="st">"heatmap"</span>, group_by <span class="op">=</span> <span class="st">"Group"</span>,</span></span>
+<span class="r-in"><span> select <span class="op">=</span> <span class="st">"row_number() &lt;= 0.5 * n()"</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="EnrichmentPlot-9.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># `.row_number` counts across the whole table instead of per group</span></span></span>
+<span class="r-in"><span><span class="fu">EnrichmentPlot</span><span class="op">(</span><span class="va">enrich_example</span>, plot_type <span class="op">=</span> <span class="st">"heatmap"</span>, group_by <span class="op">=</span> <span class="st">"Group"</span>,</span></span>
+<span class="r-in"><span> select <span class="op">=</span> <span class="st">".row_number &lt;= 10"</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="EnrichmentPlot-10.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># `.term_rank` keeps the N best terms together with all of their cells</span></span></span>
+<span class="r-in"><span><span class="fu">EnrichmentPlot</span><span class="op">(</span><span class="va">enrich_example</span>, plot_type <span class="op">=</span> <span class="st">"heatmap"</span>, group_by <span class="op">=</span> <span class="st">"Group"</span>,</span></span>
+<span class="r-in"><span> select <span class="op">=</span> <span class="st">".term_rank &lt;= 5"</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="EnrichmentPlot-11.png" alt="" width="700" height="433"></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># `cutoff` only marks cells: it never removes rows, even when nothing passes</span></span></span>
+<span class="r-in"><span><span class="fu">EnrichmentPlot</span><span class="op">(</span><span class="va">enrich_example</span>, plot_type <span class="op">=</span> <span class="st">"heatmap"</span>, group_by <span class="op">=</span> <span class="st">"Group"</span>,</span></span>
+<span class="r-in"><span> metric <span class="op">=</span> <span class="st">"zScore"</span>, sig_metric <span class="op">=</span> <span class="st">"p.adjust"</span>, cutoff <span class="op">=</span> <span class="fl">1e-9</span><span class="op">)</span></span></span>
+<span class="r-plt img"><img src="EnrichmentPlot-12.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Multiple databases#'</span></span></span>
 <span class="r-in"><span><span class="fu">EnrichmentPlot</span><span class="op">(</span><span class="va">enrich_multidb_example</span>, facet_by <span class="op">=</span> <span class="st">"Database"</span>, facet_nrow <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="EnrichmentPlot-7.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="EnrichmentPlot-13.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">enrich_example</span><span class="op">$</span><span class="va">Group</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sample.html" class="external-link">sample</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"A"</span>, <span class="st">"B"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">enrich_example</span><span class="op">)</span>, replace <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">EnrichmentPlot</span><span class="op">(</span><span class="va">enrich_example</span>, plot_type <span class="op">=</span> <span class="st">"comparison"</span>, group_by <span class="op">=</span> <span class="st">"Group"</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="EnrichmentPlot-8.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="EnrichmentPlot-14.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="fu">EnrichmentPlot</span><span class="op">(</span><span class="va">enrich_example</span>, plot_type <span class="op">=</span> <span class="st">"dot"</span>, top_term <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="EnrichmentPlot-9.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="EnrichmentPlot-15.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="fu">EnrichmentPlot</span><span class="op">(</span><span class="va">enrich_example</span>, plot_type <span class="op">=</span> <span class="st">"lollipop"</span>, top_term <span class="op">=</span> <span class="fl">10</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="EnrichmentPlot-10.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="EnrichmentPlot-16.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="fu">EnrichmentPlot</span><span class="op">(</span><span class="va">enrich_example</span>, plot_type <span class="op">=</span> <span class="st">"network"</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="EnrichmentPlot-11.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="EnrichmentPlot-17.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="fu">EnrichmentPlot</span><span class="op">(</span><span class="va">enrich_example</span>, plot_type <span class="op">=</span> <span class="st">"enrichmap"</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="EnrichmentPlot-12.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="EnrichmentPlot-18.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="fu">EnrichmentPlot</span><span class="op">(</span><span class="va">enrich_example</span>, plot_type <span class="op">=</span> <span class="st">"wordcloud"</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="EnrichmentPlot-13.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="EnrichmentPlot-19.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="co"># Wordcloud with feature</span></span></span>
 <span class="r-in"><span><span class="fu">EnrichmentPlot</span><span class="op">(</span><span class="va">enrich_example</span>, plot_type <span class="op">=</span> <span class="st">"wordcloud"</span>, word_type <span class="op">=</span> <span class="st">"feature"</span><span class="op">)</span></span></span>
-<span class="r-plt img"><img src="EnrichmentPlot-14.png" alt="" width="700" height="433"></span>
+<span class="r-plt img"><img src="EnrichmentPlot-20.png" alt="" width="700" height="433"></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

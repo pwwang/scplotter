@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">scplotter</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0-3</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.0-4</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -56,6 +56,21 @@
       <small>Source: <a href="https://github.com/pwwang/scplotter/blob/master/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.10.0" id="version-0100">Version 0.10.0<a class="anchor" aria-label="anchor" href="#version-0100"></a></h2>
+<ul><li>fix: update documentation for magnitude aggregation functions in CCC and enrichment plots</li>
+<li>fix: enhance center limit calculation with quantile bounds in FeatureStatPlot</li>
+<li>feat(EnrichmentPlot): <code>cutoff</code> marks cells only — asterisks on heatmaps, grey-out for dot/lollipop/comparison, a dashed line for bar — and never changes which rows are displayed. Row and term selection is controlled by <code>order_by</code> (rank order, defaulting to the detected significance column <code>sig_metric</code>), <code>select</code> (row predicate), and <code>top_term</code> (top N rows per group); <code>select</code> can use the package-supplied <code>.row_number</code>/<code>.n_rows</code> (rows overall) and <code>.term_rank</code> (terms overall, keeping every row of a term), while the significance column used by <code>cutoff</code> is selected by <code>sig_metric</code>, which defaults to <code>p.adjust</code> for both clusterProfiler and enrichR input. The two-part <code>metric = "color:sig"</code> form still works but is deprecated in favour of <code>metric</code> plus <code>sig_metric</code>.</li>
+<li>ci: fix CI resolution of archived evmix dependency (<a href="https://github.com/pwwang/scplotter/issues/43" class="external-link">#43</a>)</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.9.0" id="version-090">Version 0.9.0<a class="anchor" aria-label="anchor" href="#version-090"></a></h2>
+<ul><li>deps: upgrade scRepertoire to v2.7.3 (<a href="https://github.com/pwwang/scplotter/issues/38" class="external-link">#38</a>)</li>
+<li>deps: bump Giotto to latest version (<a href="https://github.com/pwwang/scplotter/issues/37" class="external-link">#37</a>)</li>
+<li>fix(check): declare the NSE column; render notebook HTML in CI instead of committing it</li>
+<li>docs(CellVelocityPlot): document the arguments plotthis actually accepts</li>
+<li>ci: run the notebook render step with bash, not Rscript</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.8.2" id="version-082">Version 0.8.2<a class="anchor" aria-label="anchor" href="#version-082"></a></h2>
 <ul><li>feat(EnrichmentPlot): support <code>metric = "color:sig"</code> (e.g. <code>"zScore:p.adjust"</code>) so cells are colored by one column while <code>cutoff</code>/marking is governed by another; terms failing the cutoff in every group are dropped (a term significant in any group is kept in all groups; dot/lollipop/comparison keep them all and show them gray), and <code>top_term</code> ranks by the coloring column (smallest for p-value columns, largest otherwise); grey-out follows the significance column via plotthis’ new <code>fill_cutoff_by</code>

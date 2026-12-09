@@ -866,7 +866,7 @@ chat$ask("Generate a cell-cell communication plot for the cellphonedb_res data."
 #> required to skim dataframes. Skim summary of dataframes currently not shown in
 #> prompt
 #> Code ran:
-#> CCCPlot(data = cellphonedb_res)
+#> CCCPlot(cellphonedb_res)
 ```
 
 ![](Visualizing_data_with_LLMs_files/figure-html/unnamed-chunk-6-1.png)
@@ -906,12 +906,12 @@ chat$ask("Add a proper title to the plot")
 # To fetch the previous conversation
 # Note that the response from the LLM is simplified in the history
 chat$get_history()
-#> [1] "User: Generate a cell-cell communication plot for the cellphonedb_res data."                                                                                                           
-#> [2] "Assistant: tool - CCCPlot; data - scplotter::cellphonedb_res; code - CCCPlot(data = cellphonedb_res)"                                                                                  
-#> [3] "User: Do a heatmap instead"                                                                                                                                                            
-#> [4] "Assistant: tool - CCCPlot; data - scplotter::cellphonedb_res; code - CCCPlot(data = cellphonedb_res, plot_type = \"heatmap\")"                                                         
-#> [5] "User: Add a proper title to the plot"                                                                                                                                                  
-#> [6] "Assistant: tool - CCCPlot; data - scplotter::cellphonedb_res; code - CCCPlot(\n  data = cellphonedb_res,\n  plot_type = \"heatmap\",\n  title = \"Cell-Cell Communication Heatmap\"\n)"
+#> [1] "User: Generate a cell-cell communication plot for the cellphonedb_res data."                                                                                               
+#> [2] "Assistant: tool - CCCPlot; data - scplotter::cellphonedb_res; code - CCCPlot(cellphonedb_res)"                                                                             
+#> [3] "User: Do a heatmap instead"                                                                                                                                                
+#> [4] "Assistant: tool - CCCPlot; data - scplotter::cellphonedb_res; code - CCCPlot(data = cellphonedb_res, plot_type = \"heatmap\")"                                             
+#> [5] "User: Add a proper title to the plot"                                                                                                                                      
+#> [6] "Assistant: tool - CCCPlot; data - scplotter::cellphonedb_res; code - CCCPlot(data = cellphonedb_res, plot_type = \"heatmap\", title = \"Cell-Cell Communication Heatmap\")"
 
 # To clear the history
 chat$clear_history()
@@ -4580,6 +4580,10 @@ chat$ask("Generate a cell-cell communication plot for the cellphonedb_res data."
 #> - SeuratObject::pbmc_small: A small example version of the PBMC dataset
 #> - scRepertoire::contig_list: A List of Eight Single-cell TCR Sequencing Runs.
 #> - scRepertoire::scRep_example: A Seurat Object of 500 Single T cells,
+#> --- Receiving response from LLM provider: ---
+#> cellphonedb_res
+#> --- Sending request to LLM provider (deepseek-v4-flash): ---
+#> The data object is not available. It is not in the list of available ones.
 #> --- Receiving response from LLM provider: ---
 #> scplotter::cellphonedb_res
 #> Data object identified:  scplotter::cellphonedb_res
