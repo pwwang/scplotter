@@ -468,7 +468,6 @@
 #' \code{\link{CellDimPlot}}, \code{\link{CellStatPlot}}
 #' @export
 #' @importFrom rlang %||%
-#' @importFrom SeuratObject GetAssayData Embeddings Graphs Reductions Idents DefaultAssay
 #' @importFrom plotthis ViolinPlot BoxPlot BarPlot DotPlot RidgePlot FeatureDimPlot Heatmap CorPlot CorPairsPlot
 #' @details
 #' See the vignettes for examples with non-Seurat objects:
@@ -861,7 +860,7 @@ FeatureStatPlot.Seurat <- function(
     }
 
     reduction <- reduction %||% (
-        if(is.null(Reductions(object))) NULL else default_dimreduc(object)
+        if(is.null(SeuratObject::Reductions(object))) NULL else default_dimreduc(object)
     )
     # dim plot may use expression for highlighting cells
     # Heatmap may use other variables as annotations, but shrinking only includes minimal columns
@@ -870,9 +869,9 @@ FeatureStatPlot.Seurat <- function(
 
     unlisted_features <- unname(unlist(features))
     if (any(unlisted_features %in% rownames(object))) {
-        assay_data <- GetAssayData(object, assay = assay, layer = layer)
+        assay_data <- SeuratObject::GetAssayData(object, assay = assay, layer = layer)
         if (nrow(assay_data) == 0) {
-            assay <- assay %||% DefaultAssay(object)
+            assay <- assay %||% SeuratObject::DefaultAssay(object)
             stop("[FeatureStatPlot] The assay '", assay, "' does not have any data in layer '", layer, "'.")
         }
         assay_feature <- intersect(unlisted_features, rownames(assay_data))
@@ -888,7 +887,7 @@ FeatureStatPlot.Seurat <- function(
         # for objects that do not have any dimensional reduction yet.
         data <- if (is.null(assay_data)) object@meta.data else cbind(object@meta.data, assay_data)
     } else {
-        emb <- Embeddings(object, reduction = reduction)
+        emb <- SeuratObject::Embeddings(object, reduction = reduction)
         if (!is.null(assay_data)) {
             assay_data <- assay_data[rownames(emb), , drop = FALSE]
             data <- cbind(
@@ -906,11 +905,11 @@ FeatureStatPlot.Seurat <- function(
 
     if (is.null(ident)) {
         ident <- "Identity"
-        data$Identity <- Idents(object)
+        data$Identity <- SeuratObject::Idents(object)
     }
 
     if (plot_type == "dim" && !is.null(graph)) {
-        if (!graph %in% Graphs(object)) {
+        if (!graph %in% SeuratObject::Graphs(object)) {
             stop("The object does not have graph:", graph)
         }
         graph <- object@graphs[[graph]]
