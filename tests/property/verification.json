@@ -1,0 +1,150 @@
+{
+ "repo": "scplotter",
+ "suite": {
+  "rc": 0,
+  "n": 24,
+  "wall_s": 14.86,
+  "failed": 0,
+  "errored": 0,
+  "skipped": 0,
+  "passing": 24
+ },
+ "collect_missing": [],
+ "checks": [],
+ "prefix_results": [
+  {
+   "nodeid": "tests/testthat/test-property-featurestat.R::FeatureStatPlot named feature groups become a factor with levels in given order",
+   "pre_fix_commit": "1443199832e8c6f86566a85818ba3a8bb107c616",
+   "outcome": "failed_pre_fix"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-enrichment.R::EnrichmentPlot top_term keeps exactly top_term rows even when significance ties",
+   "pre_fix_commit": "2f0ee0e7fc450c3870792c7daadec14ae9640989",
+   "outcome": "load_or_run_error_pre_fix",
+   "detail": "Error: The package \"scRepertoire\" (< 2.3.2) is required.\nExecution halted\n"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-featurestat.R::.feature_stat_plot dot size ignores NA values",
+   "pre_fix_commit": "373011b1859d3d2f51ba3e86e8b5dd9a0c86245b",
+   "outcome": "load_or_run_error_pre_fix",
+   "detail": "Error: The package \"scRepertoire\" (< 2.3.2) is required.\nExecution halted\n"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-clonal.R::long clonal_size_data selectors agree with wide weighted selection",
+   "pre_fix_commit": "37a79a8040e0253f21c95a0946cf4a252b6c20bf",
+   "outcome": "errored_pre_fix"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-plots.R::ClonalVolumePlot keeps explicit grouping level order for multiple groupings",
+   "pre_fix_commit": "3cbf96c7582032655e914370e1eb58dfda317295",
+   "outcome": "failed_pre_fix"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-featurestat.R::.feature_stat_plot heatmap hides column names only for cell_type bars",
+   "pre_fix_commit": "41eb8c41e2ba5d80c44d279de6492ff83e87b996",
+   "outcome": "failed_pre_fix"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-clonal.R::ClonalDiversity gini.coeff matches the Gini mean-difference definition",
+   "pre_fix_commit": "4c756d47bafa9ae6abf87d1cafca010fee707329",
+   "outcome": "errored_pre_fix"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-plots.R::ClonalLengthPlot bar breaks are unnamed rounded bounds and survive missing lengths",
+   "pre_fix_commit": "603e364d8c73d41e677601a46bd8381831b52482",
+   "outcome": "failed_pre_fix"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-clonal.R::ClonalDiversity computes finite values for every supported method",
+   "pre_fix_commit": "6de8852d77aaa4f0febde8afd49f7b31187ec74c",
+   "outcome": "load_or_run_error_pre_fix",
+   "detail": "Error: object \u2018PrepareEnrichrResult\u2019 is not exported by 'namespace:plotthis'\nExecution halted\n"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-featurestat.R::.feature_stat_plot feature selection handles punctuation and pivots all features",
+   "pre_fix_commit": "7011538059a840ff5399a9b7e8fac1888297074b",
+   "outcome": "passed_pre_fix"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-featurestat.R::FeatureStatPlot handles metadata features on objects without a reduction",
+   "pre_fix_commit": "7213705bd07b7696ab459f886567e7dae086d1d9",
+   "outcome": "failed_pre_fix"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-featurestat.R::.feature_stat_plot derives centered limits from supplied quantiles",
+   "pre_fix_commit": "83c2860e8daf25c5bcba0479879147675587efe7",
+   "outcome": "failed_pre_fix"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-featurestat.R::.feature_stat_plot ridge plot swaps group_by/split_by instead of dropping group_by",
+   "pre_fix_commit": "96436aa81fd372cfbe70d2da5ee27418a0c125ae",
+   "outcome": "failed_pre_fix"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-clonal.R::clonal grouping levels preserve factor levels and explicit order",
+   "pre_fix_commit": "98de44221b5a8be537b2dae8463a025bce085c22",
+   "outcome": "errored_pre_fix"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-featurestat.R::.feature_stat_plot bar aggregation includes group_by and feature columns",
+   "pre_fix_commit": "98ece4b88b1f930bcca24e4ce5140c763d2d560a",
+   "outcome": "load_or_run_error_pre_fix",
+   "detail": "Error: object \u2018PrepareEnrichrResult\u2019 is not exported by 'namespace:plotthis'\nExecution halted\n"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-enrichment.R::EnrichmentPlot enrichr input falls back to inferring n_input from Genes",
+   "pre_fix_commit": "a17dbae7f265e0c4df9a82dc478ca4036df80901",
+   "outcome": "load_or_run_error_pre_fix",
+   "detail": "Error: The package \"scRepertoire\" (< 2.3.2) is required.\nExecution halted\n"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-clonal.R::ClonalDiversity bootstrap keeps one finite row per sample and n_boots=0 is deterministic",
+   "pre_fix_commit": "ae1eeb1b48da585fd8e739559674d911f9daf3d3",
+   "outcome": "load_or_run_error_pre_fix",
+   "detail": "Error: object \u2018PrepareEnrichrResult\u2019 is not exported by 'namespace:plotthis'\nExecution halted\n"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-clonal.R::merge_clonal_groupings handles empty and multi-column groupings without row loss",
+   "pre_fix_commit": "b2aceb201e64dc8a3f426eff39f0ad83870bfa27",
+   "outcome": "load_or_run_error_pre_fix",
+   "detail": "Error: The package \"scRepertoire\" (< 2.3.2) is required.\nExecution halted\n"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-clonal.R::ClonalScatterPlot normalization uses the maximum group total as denominator",
+   "pre_fix_commit": "b5f7a749794838a52e6a4a34f7d649a400c1d451",
+   "outcome": "failed_pre_fix"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-featurestat.R::FeatureStatPlot default bg_cutoff is NULL and equivalent to explicit NULL",
+   "pre_fix_commit": "cdc35314bc9652bf0f1e6b79b0ced14813114530",
+   "outcome": "failed_pre_fix"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-plots.R::ClonalCompositionPlot scale=TRUE normalizes within group for method homeo",
+   "pre_fix_commit": "e033001b4d83728548a94896cb39a8458ef9bc3b",
+   "outcome": "load_or_run_error_pre_fix",
+   "detail": "Error: object \u2018PrepareEnrichrResult\u2019 is not exported by 'namespace:plotthis'\nExecution halted\n"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-clonal.R::clonal_size_data handles empty/single groupings and preserves dots in group values",
+   "pre_fix_commit": "e2ef88afb34e02d83cfe0d8c9fcced954536b4bf",
+   "outcome": "errored_pre_fix"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-clonal.R::clone selectors return id output as character regardless of id column type",
+   "pre_fix_commit": "e881b95bf2fa821e6d0ff9473045104f95f861a7",
+   "outcome": "errored_pre_fix"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-featurestat.R::.feature_stat_plot warns and falls back to limit 1 when all values are NA",
+   "pre_fix_commit": "e9e7a00ec4c46b599a8753b6f27ba146597a72f9",
+   "outcome": "errored_pre_fix"
+  }
+ ],
+ "demonstrated": {
+  "errored_pre_fix": 6,
+  "load_or_run_error_pre_fix": 8,
+  "failed_pre_fix": 9,
+  "passed_pre_fix": 1
+ }
+}

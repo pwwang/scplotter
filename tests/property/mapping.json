@@ -1,0 +1,1201 @@
+{
+ "repo": "scplotter",
+ "tests": [
+  {
+   "nodeid": "tests/testthat/test-property-clonal.R::clone selectors return id output as character regardless of id column type",
+   "invariant": "Selector id output is always character and aligns with logical selection for any id column type.",
+   "primary_fix": "f733723314d6420e5ea88ce52ff7ebfd5472ae17",
+   "fix_commits": [
+    "f733723314d6420e5ea88ce52ff7ebfd5472ae17"
+   ],
+   "pre_fix_commit": "e881b95bf2fa821e6d0ff9473045104f95f861a7",
+   "demonstrated": "confirmed: ERRORED at pre-fix e881b95bf2"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-clonal.R::long clonal_size_data selectors agree with wide weighted selection",
+   "invariant": "Selectors on clonal_size_data long count/fraction data agree with weighted wide-format selection and tolerate unused factor groups.",
+   "primary_fix": "e881b95bf2fa821e6d0ff9473045104f95f861a7",
+   "fix_commits": [
+    "e881b95bf2fa821e6d0ff9473045104f95f861a7",
+    "14726d37750bf06580b3be55d2a95a03aef73072"
+   ],
+   "pre_fix_commit": "37a79a8040e0253f21c95a0946cf4a252b6c20bf",
+   "demonstrated": "confirmed: ERRORED at pre-fix 37a79a8040"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-clonal.R::ClonalDiversity gini.coeff matches the Gini mean-difference definition",
+   "invariant": "ClonalDiversity gini.coeff equals the Gini mean-difference definition and is invariant to clone order and count scaling.",
+   "primary_fix": "201b0daeea2dbdd66af3c5fceda5b11e84108b50",
+   "fix_commits": [
+    "201b0daeea2dbdd66af3c5fceda5b11e84108b50"
+   ],
+   "pre_fix_commit": "4c756d47bafa9ae6abf87d1cafca010fee707329",
+   "demonstrated": "confirmed: ERRORED at pre-fix 4c756d47ba"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-clonal.R::ClonalDiversity computes finite values for every supported method",
+   "invariant": "ClonalDiversity returns one finite value per sample for every supported method, including dotted method names.",
+   "primary_fix": "180fe7ee44190303d2bb24e95eba5ab5c22a4a4a",
+   "fix_commits": [
+    "180fe7ee44190303d2bb24e95eba5ab5c22a4a4a"
+   ],
+   "pre_fix_commit": "6de8852d77aaa4f0febde8afd49f7b31187ec74c",
+   "demonstrated": "not demonstrated: package load/run error at pre-fix 6de8852d77"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-clonal.R::ClonalDiversity bootstrap keeps one finite row per sample and n_boots=0 is deterministic",
+   "invariant": "ClonalDiversity n_boots>0 yields one finite row per sample deterministically while n_boots=0 computes exact Shannon entropy.",
+   "primary_fix": "3c78c03b425bb7698726d223ac99b148fe8ea6b8",
+   "fix_commits": [
+    "3c78c03b425bb7698726d223ac99b148fe8ea6b8"
+   ],
+   "pre_fix_commit": "ae1eeb1b48da585fd8e739559674d911f9daf3d3",
+   "demonstrated": "not demonstrated: package load/run error at pre-fix ae1eeb1b48"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-clonal.R::merge_clonal_groupings handles empty and multi-column groupings without row loss",
+   "invariant": "merge_clonal_groupings handles empty and multi-column groupings without losing samples or rows, preserving sample identity and group concatenation.",
+   "primary_fix": "ddf2872ba3397a37a32bd35bcc0f5d7f337ec3f1",
+   "fix_commits": [
+    "ddf2872ba3397a37a32bd35bcc0f5d7f337ec3f1"
+   ],
+   "pre_fix_commit": "b2aceb201e64dc8a3f426eff39f0ad83870bfa27",
+   "demonstrated": "not demonstrated: package load/run error at pre-fix b2aceb201e"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-clonal.R::clonal grouping levels preserve factor levels and explicit order",
+   "invariant": "get_clonal_grouping_levels and clonal_size_data preserve factor levels and explicit order for grouping variables.",
+   "primary_fix": "3f09e3d6f4532c18206ab4f26bcbd3ec26bd3701",
+   "fix_commits": [
+    "3f09e3d6f4532c18206ab4f26bcbd3ec26bd3701"
+   ],
+   "pre_fix_commit": "98de44221b5a8be537b2dae8463a025bce085c22",
+   "demonstrated": "confirmed: ERRORED at pre-fix 98de44221b"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-clonal.R::clonal_size_data handles empty/single groupings and preserves dots in group values",
+   "invariant": "clonal_size_data handles empty/single groupings and preserves grouping values containing dots through pivot_longer.",
+   "primary_fix": "8532b0e5f2c0ca6380b8f5ea4d76e990a2b1de34",
+   "fix_commits": [
+    "8532b0e5f2c0ca6380b8f5ea4d76e990a2b1de34",
+    "15f8e2136388663964c9eb97bcaa3963e7038c6e",
+    "fad7e3563c07e0da22963d6f2dcad0eb5e8ac974"
+   ],
+   "pre_fix_commit": "e2ef88afb34e02d83cfe0d8c9fcced954536b4bf",
+   "demonstrated": "confirmed: ERRORED at pre-fix e2ef88afb3"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-clonal.R::ClonalScatterPlot normalization uses the maximum group total as denominator",
+   "invariant": "DummyClonalScatterPlot normalizes both groups by the maximum group total, keeping smaller-group coordinates well below one.",
+   "primary_fix": "a8ae1586e0da1f4d02aa733ee5a8c4b26b41efb5",
+   "fix_commits": [
+    "a8ae1586e0da1f4d02aa733ee5a8c4b26b41efb5"
+   ],
+   "pre_fix_commit": "b5f7a749794838a52e6a4a34f7d649a400c1d451",
+   "demonstrated": "confirmed: FAILED at pre-fix b5f7a74979"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-enrichment.R::EnrichmentPlot enrichr input falls back to inferring n_input from Genes",
+   "invariant": "EnrichmentPlot enrichr input infers n_input from Genes when plotthis cannot, preserving all terms and normalizing gene separators.",
+   "primary_fix": "973324dc60841faa78ad944fe20b6a470606ea22",
+   "fix_commits": [
+    "973324dc60841faa78ad944fe20b6a470606ea22"
+   ],
+   "pre_fix_commit": "a17dbae7f265e0c4df9a82dc478ca4036df80901",
+   "demonstrated": "not demonstrated: package load/run error at pre-fix a17dbae7f2"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-enrichment.R::EnrichmentPlot top_term keeps exactly top_term rows even when significance ties",
+   "invariant": "EnrichmentPlot top_term returns exactly top_term unique rows even when significance values are tied.",
+   "primary_fix": "323a24c63460d99c912da11f9d1c6c8efc66f4ab",
+   "fix_commits": [
+    "323a24c63460d99c912da11f9d1c6c8efc66f4ab"
+   ],
+   "pre_fix_commit": "2f0ee0e7fc450c3870792c7daadec14ae9640989",
+   "demonstrated": "not demonstrated: package load/run error at pre-fix 2f0ee0e7fc"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-featurestat.R::FeatureStatPlot handles metadata features on objects without a reduction",
+   "invariant": "FeatureStatPlot plots metadata features on objects without a reduction and reports missing assay layers clearly.",
+   "primary_fix": "96731292cc238d48827e323bbdcd6928ce84e6c6",
+   "fix_commits": [
+    "96731292cc238d48827e323bbdcd6928ce84e6c6",
+    "ee664d5b13269e4c7285337eeb1a629e57296dac",
+    "84ffb481f4eed2dbb75bf64f0597a88cf76daf07"
+   ],
+   "pre_fix_commit": "7213705bd07b7696ab459f886567e7dae086d1d9",
+   "demonstrated": "confirmed: FAILED at pre-fix 7213705bd0"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-featurestat.R::.feature_stat_plot derives centered limits from supplied quantiles",
+   "invariant": "Centered limits in .feature_stat_plot derive from the supplied lower/upper quantiles rather than raw extrema.",
+   "primary_fix": "d0f848b9a06546e2dcc2ecca8604dd80defefc4f",
+   "fix_commits": [
+    "d0f848b9a06546e2dcc2ecca8604dd80defefc4f"
+   ],
+   "pre_fix_commit": "83c2860e8daf25c5bcba0479879147675587efe7",
+   "demonstrated": "confirmed: FAILED at pre-fix 83c2860e8d"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-featurestat.R::.feature_stat_plot warns and falls back to limit 1 when all values are NA",
+   "invariant": "All-NA feature values warn and fall back to centered limits of 1 instead of erroring.",
+   "primary_fix": "6f2524ded0ab0239083f95dcc4b3e94ca949cc55",
+   "fix_commits": [
+    "6f2524ded0ab0239083f95dcc4b3e94ca949cc55"
+   ],
+   "pre_fix_commit": "e9e7a00ec4c46b599a8753b6f27ba146597a72f9",
+   "demonstrated": "confirmed: ERRORED at pre-fix e9e7a00ec4"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-featurestat.R::FeatureStatPlot named feature groups become a factor with levels in given order",
+   "invariant": "Named feature groups become a factor with levels in the given names order and align with feature order.",
+   "primary_fix": "d525246151181cedeeab22971ccd62c5ebf1005f",
+   "fix_commits": [
+    "d525246151181cedeeab22971ccd62c5ebf1005f",
+    "b6c7102a2117843fd2a0618410531360bd0d2e12"
+   ],
+   "pre_fix_commit": "1443199832e8c6f86566a85818ba3a8bb107c616",
+   "demonstrated": "confirmed: FAILED at pre-fix 1443199832"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-featurestat.R::FeatureStatPlot default bg_cutoff is NULL and equivalent to explicit NULL",
+   "invariant": "FeatureStatPlot default bg_cutoff is NULL and equivalent to explicitly passing NULL.",
+   "primary_fix": "630b92165915425f140de766e9a7660cb12fbd09",
+   "fix_commits": [
+    "630b92165915425f140de766e9a7660cb12fbd09"
+   ],
+   "pre_fix_commit": "cdc35314bc9652bf0f1e6b79b0ced14813114530",
+   "demonstrated": "confirmed: FAILED at pre-fix cdc35314bc"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-featurestat.R::.feature_stat_plot feature selection handles punctuation and pivots all features",
+   "invariant": "Feature selection in .feature_stat_plot handles punctuation-containing names without warnings and pivots all features.",
+   "primary_fix": "ab51d7626606eea8329e298db2638c47775b08b4",
+   "fix_commits": [
+    "ab51d7626606eea8329e298db2638c47775b08b4"
+   ],
+   "pre_fix_commit": "7011538059a840ff5399a9b7e8fac1888297074b",
+   "demonstrated": "not demonstrated: PASSED at pre-fix 7011538059"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-featurestat.R::.feature_stat_plot dot size ignores NA values",
+   "invariant": "Dot-size aggregation ignores NA values and returns a finite fraction for NA-only input.",
+   "primary_fix": "12b50a486fb0c06dfe53dca97ad1e8bb23ef7fcf",
+   "fix_commits": [
+    "12b50a486fb0c06dfe53dca97ad1e8bb23ef7fcf"
+   ],
+   "pre_fix_commit": "373011b1859d3d2f51ba3e86e8b5dd9a0c86245b",
+   "demonstrated": "not demonstrated: package load/run error at pre-fix 373011b185"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-featurestat.R::.feature_stat_plot ridge plot swaps group_by/split_by instead of dropping group_by",
+   "invariant": "Ridge plots map group_by/split_by so an explicit group_by is kept and ident becomes split_by, rather than dropping group_by.",
+   "primary_fix": "6b485bad7dcd889f45295fcae65e183e31c6d0a1",
+   "fix_commits": [
+    "6b485bad7dcd889f45295fcae65e183e31c6d0a1"
+   ],
+   "pre_fix_commit": "96436aa81fd372cfbe70d2da5ee27418a0c125ae",
+   "demonstrated": "confirmed: FAILED at pre-fix 96436aa81f"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-featurestat.R::.feature_stat_plot bar aggregation includes group_by and feature columns",
+   "invariant": "Bar aggregation groups by ident, group_by, split_by and feature, matching per-group mean values.",
+   "primary_fix": "ca61706530015a5dd82ff5806cc845a84b0f135a",
+   "fix_commits": [
+    "ca61706530015a5dd82ff5806cc845a84b0f135a"
+   ],
+   "pre_fix_commit": "98ece4b88b1f930bcca24e4ce5140c763d2d560a",
+   "demonstrated": "not demonstrated: package load/run error at pre-fix 98ece4b88b"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-featurestat.R::.feature_stat_plot heatmap hides column names only for cell_type bars",
+   "invariant": "Heatmap hides column names only when cell_type is bars, keeping names otherwise.",
+   "primary_fix": "3f64aafb14e79261e2276f4e053e56ffec1671fe",
+   "fix_commits": [
+    "3f64aafb14e79261e2276f4e053e56ffec1671fe",
+    "41eb8c41e2ba5d80c44d279de6492ff83e87b996"
+   ],
+   "pre_fix_commit": "41eb8c41e2ba5d80c44d279de6492ff83e87b996",
+   "demonstrated": "confirmed: FAILED at pre-fix 41eb8c41e2"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-plots.R::ClonalCompositionPlot scale=TRUE normalizes within group for method homeo",
+   "invariant": "ClonalCompositionPlot with scale=TRUE normalizes values to sum to one within each group for method homeo.",
+   "primary_fix": "6be2a4234775e2984088b6feec7b7295ffa29b16",
+   "fix_commits": [
+    "6be2a4234775e2984088b6feec7b7295ffa29b16"
+   ],
+   "pre_fix_commit": "e033001b4d83728548a94896cb39a8458ef9bc3b",
+   "demonstrated": "not demonstrated: package load/run error at pre-fix e033001b4d"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-plots.R::ClonalLengthPlot bar breaks are unnamed rounded bounds and survive missing lengths",
+   "invariant": "ClonalLengthPlot bar x breaks are unnamed numeric values reaching rounded observed length bounds and missing lengths do not error.",
+   "primary_fix": "ed3bbc75510e808fbec40bdbc7ddb0cbba0e703e",
+   "fix_commits": [
+    "ed3bbc75510e808fbec40bdbc7ddb0cbba0e703e",
+    "96c27cfb1109c9bc7f5b3f3160314823bfbe3cde",
+    "c2f2ffae31f62659ebc1e51dfbe83cbc81013866"
+   ],
+   "pre_fix_commit": "603e364d8c73d41e677601a46bd8381831b52482",
+   "demonstrated": "confirmed: FAILED at pre-fix 603e364d8c"
+  },
+  {
+   "nodeid": "tests/testthat/test-property-plots.R::ClonalVolumePlot keeps explicit grouping level order for multiple groupings",
+   "invariant": "ClonalVolumePlot applies explicit grouping level order for multiple groupings to the plotted factor levels.",
+   "primary_fix": "ab082f37b3d52523a8db9900d2231c4fd82c2ea4",
+   "fix_commits": [
+    "ab082f37b3d52523a8db9900d2231c4fd82c2ea4"
+   ],
+   "pre_fix_commit": "3cbf96c7582032655e914370e1eb58dfda317295",
+   "demonstrated": "confirmed: FAILED at pre-fix 3cbf96c758"
+  }
+ ],
+ "commits": [
+  {
+   "sha": "ccd0a30771b7198172d1c8b8c7c98d5dbb25d4f3",
+   "date": "2026-12-08",
+   "subject": "ci: fix CI resolution of archived evmix dependency (#43)",
+   "module": "-",
+   "kind": "noncode",
+   "test": null,
+   "reason": "CI workflow only (.github/workflows/main.yml)."
+  },
+  {
+   "sha": "d0f848b9a06546e2dcc2ecca8604dd80defefc4f",
+   "date": "2026-11-25",
+   "subject": "fix: enhance center limit calculation with quantile bounds in FeatureStatPlot",
+   "module": "R/featurestatplot.R",
+   "kind": "code",
+   "test": "tests/testthat/test-property-featurestat.R::.feature_stat_plot derives centered limits from supplied quantiles",
+   "reason": ""
+  },
+  {
+   "sha": "348effe41c5fb0d9fcb081f4d47e13b296c81bc3",
+   "date": "2026-11-13",
+   "subject": "fix: update documentation for magnitude aggregation functions in CCC and enrichment plots",
+   "module": "R/cccplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "Roxygen documentation/comments for magnitude aggregation only in R/cccplot.R and R/enrichmentplot.R."
+  },
+  {
+   "sha": "a199ac05e80f682f581d21f575261f0e7bb7032f",
+   "date": "2026-11-12",
+   "subject": "fix: fix R 4.5 dependency resolution",
+   "module": "-",
+   "kind": "noncode",
+   "test": null,
+   "reason": "Dependency/CI resolution metadata only (DESCRIPTION)."
+  },
+  {
+   "sha": "5efbbfd6db39daa06aa497bdf10a89e61beb0a19",
+   "date": "2026-11-12",
+   "subject": "fix(spatialplot): add exportS3Method for Seurat plot functions",
+   "module": "R/spatialplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "NAMESPACE/roxygen S3 method export registration only for Seurat plot methods."
+  },
+  {
+   "sha": "71e66f59063096eb1e7429178fed879b70a92cd8",
+   "date": "2026-11-08",
+   "subject": "fix(check): declare the NSE column; render notebook HTML in CI instead of committing it",
+   "module": "R/globals.R",
+   "kind": "code",
+   "test": null,
+   "reason": "R CMD check global-variable declaration and CI/notebook documentation only."
+  },
+  {
+   "sha": "ebeb75f44663eaf5f5cc518d4d2d1f14bb5f26c4",
+   "date": "2026-11-08",
+   "subject": "deps: bump Giotto to latest version (#37)",
+   "module": "R/enrichmentplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "Giotto dependency/API compatibility and S3 method updates; Giotto object integration requires GiottoData fixtures."
+  },
+  {
+   "sha": "50bfbd9508d792c84bb27d2842ed640fe1e1622d",
+   "date": "2026-11-08",
+   "subject": "deps: upgrade scRepertoire to v2.7.3 (#38)",
+   "module": "R/clonaldivplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "scRepertoire v2.7.3 dependency compatibility layer and package metadata; no pure data invariant changed."
+  },
+  {
+   "sha": "2f9be52b72ad23a6c17fae419e57154915611863",
+   "date": "2026-11-04",
+   "subject": "ci: avoid Conda dependency when building spatial vignette (#36)",
+   "module": "-",
+   "kind": "noncode",
+   "test": null,
+   "reason": "Spatial vignette CI/dependency workaround only (vignette Rmd)."
+  },
+  {
+   "sha": "ab51d7626606eea8329e298db2638c47775b08b4",
+   "date": "2026-11-03",
+   "subject": "fix(FeatureStatPlot): update pivot_longer to use all_of for column selection",
+   "module": "R/featurestatplot.R",
+   "kind": "code",
+   "test": "tests/testthat/test-property-featurestat.R::.feature_stat_plot feature selection handles punctuation and pivots all features",
+   "reason": ""
+  },
+  {
+   "sha": "ee664d5b13269e4c7285337eeb1a629e57296dac",
+   "date": "2026-09-18",
+   "subject": "fix(FeatureStatPlot): update default layer handling and documentation for plot types",
+   "module": "R/featurestatplot.R",
+   "kind": "code",
+   "test": "tests/testthat/test-property-featurestat.R::FeatureStatPlot handles metadata features on objects without a reduction",
+   "reason": ""
+  },
+  {
+   "sha": "96731292cc238d48827e323bbdcd6928ce84e6c6",
+   "date": "2026-09-12",
+   "subject": "fix(FeatureStatPlot): plot features taken from meta.data for objects without a dimensional reduction, where cbind(object@meta.data, NULL) failed with \"arguments imply differing number of rows\"",
+   "module": "R/featurestatplot.R",
+   "kind": "code",
+   "test": "tests/testthat/test-property-featurestat.R::FeatureStatPlot handles metadata features on objects without a reduction",
+   "reason": ""
+  },
+  {
+   "sha": "84ffb481f4eed2dbb75bf64f0597a88cf76daf07",
+   "date": "2026-09-08",
+   "subject": "fix(FeatureStatPlot): remove redundant in_form argument in function call",
+   "module": "R/featurestatplot.R",
+   "kind": "code",
+   "test": "tests/testthat/test-property-featurestat.R::FeatureStatPlot handles metadata features on objects without a reduction",
+   "reason": ""
+  },
+  {
+   "sha": "6f2524ded0ab0239083f95dcc4b3e94ca949cc55",
+   "date": "2026-09-06",
+   "subject": "fix(FeatureStatPlot): change error to warning for colorbar centering and set default center_limit",
+   "module": "R/featurestatplot.R",
+   "kind": "code",
+   "test": "tests/testthat/test-property-featurestat.R::.feature_stat_plot warns and falls back to limit 1 when all values are NA",
+   "reason": ""
+  },
+  {
+   "sha": "630b92165915425f140de766e9a7660cb12fbd09",
+   "date": "2026-08-24",
+   "subject": "fix(FeatureStatPlot): update bg_cutoff default value to NULL for consistency across functions",
+   "module": "R/featurestatplot.R",
+   "kind": "code",
+   "test": "tests/testthat/test-property-featurestat.R::FeatureStatPlot default bg_cutoff is NULL and equivalent to explicit NULL",
+   "reason": ""
+  },
+  {
+   "sha": "212b786c133759836eec7f9b579c33134d1ef7b5",
+   "date": "2026-08-22",
+   "subject": "fix(MarkersPlot): ensure gene selection maintains order and respects factor levels",
+   "module": "R/markersplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "MarkersPlot gene selection preserving order and factor levels; requires Seurat FindMarkers marker tables."
+  },
+  {
+   "sha": "d525246151181cedeeab22971ccd62c5ebf1005f",
+   "date": "2026-08-22",
+   "subject": "fix(FeatureStatPlot): ensure FeatureGroups are factors with specified levels",
+   "module": "R/featurestatplot.R",
+   "kind": "code",
+   "test": "tests/testthat/test-property-featurestat.R::FeatureStatPlot named feature groups become a factor with levels in given order",
+   "reason": ""
+  },
+  {
+   "sha": "1443199832e8c6f86566a85818ba3a8bb107c616",
+   "date": "2026-08-22",
+   "subject": "fix(MarkersPlot): enforce object requirement when using 'each' format and improve group validation",
+   "module": "R/markersplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "MarkersPlot format validation and object requirement for each format; requires Seurat FindMarkers workflow."
+  },
+  {
+   "sha": "f52de16be5e0841e00b493a6972bf77b61fc4388",
+   "date": "2026-08-21",
+   "subject": "fix(MarkersPlot): ensure unique gene selection for top markers",
+   "module": "R/markersplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "MarkersPlot unique top-marker gene selection; requires Seurat FindMarkers marker tables."
+  },
+  {
+   "sha": "6b485bad7dcd889f45295fcae65e183e31c6d0a1",
+   "date": "2026-08-19",
+   "subject": "fix(FeatureStatPlot): fix group_by not working for ridge plots",
+   "module": "R/featurestatplot.R",
+   "kind": "code",
+   "test": "tests/testthat/test-property-featurestat.R::.feature_stat_plot ridge plot swaps group_by/split_by instead of dropping group_by",
+   "reason": ""
+  },
+  {
+   "sha": "b3b1b3d9c54428f396fa5faa01d5f9895f421fc5",
+   "date": "2026-08-17",
+   "subject": "fix(ClonalGeneUsagePlot): fix passing rows_name not working for Heatmap",
+   "module": "R/clonalgeneusageplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "ClonalGeneUsagePlot heatmap rows_name forwarding; requires scRepertoire vizGenes gene-usage tables."
+  },
+  {
+   "sha": "af78dc355cacd9743e6a81750bd10d496c7db6a6",
+   "date": "2026-08-16",
+   "subject": "fix: update MarkersPlot function to replace deprecated subset_by with each, and update documentation accordingly",
+   "module": "R/markersplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "MarkersPlot parameter rename (subset_by -> each) and documentation update."
+  },
+  {
+   "sha": "b12aec9d77bfcfaf78f2690288d36da41a7ce804",
+   "date": "2026-08-16",
+   "subject": "fix: add methods import for slot and slotNames in NAMESPACE and utils.R",
+   "module": "R/utils.R",
+   "kind": "code",
+   "test": null,
+   "reason": "NAMESPACE/import registration for methods::slot and slotNames only."
+  },
+  {
+   "sha": "caa21e8b8b9c8e56fa2262cdeb1fb706b0cda075",
+   "date": "2026-08-15",
+   "subject": "fix: add tidygraph to Suggests in DESCRIPTION and update comment in utils.R",
+   "module": "R/utils.R",
+   "kind": "code",
+   "test": null,
+   "reason": "DESCRIPTION Suggests metadata and comment-only edit in R/utils.R."
+  },
+  {
+   "sha": "447181d431d271767d7b81517629c27311a909ef",
+   "date": "2026-08-13",
+   "subject": "fix: update order_by parameter to use absolute log2FC in MarkersPlot function",
+   "module": "R/markersplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "MarkersPlot order_by expression on Seurat differential-expression results; requires FindMarkers output."
+  },
+  {
+   "sha": "ff11866463d115a806c5284f0a43192c7a05f472",
+   "date": "2026-08-13",
+   "subject": "fix: set default order_by parameter to \"desc(avg_log2FC)\" in MarkersPlot function",
+   "module": "R/markersplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "MarkersPlot default order_by expression for differential-expression results; requires FindMarkers output."
+  },
+  {
+   "sha": "3812fe97f8f366732ed1c8cd2e3ec9347885d6c0",
+   "date": "2026-07-09",
+   "subject": "fix: adapt plot APIs/docs for plotthis 0.13",
+   "module": "R/clonalgeneusageplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "plotthis 0.13 row_annotation API adaptation and documentation in ClonalGeneUsagePlot."
+  },
+  {
+   "sha": "c74144d100eb7f621ff0b02c1782bcd64b071c51",
+   "date": "2026-07-02",
+   "subject": "fix(CCCPlot): ensure link_width_by defaults to magnitude in linkedheatmap",
+   "module": "R/cccplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "CCCPlot LinkedHeatmap link_width_by default forwarding in plotthis rendering call."
+  },
+  {
+   "sha": "d69a2b4455122e4f63e1a7f57270d2df598ebf88",
+   "date": "2026-07-02",
+   "subject": "fix(CCCPlot): clarify link_alpha usage in parameter documentation",
+   "module": "R/cccplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "Roxygen documentation clarification for link_alpha in R/cccplot.R only."
+  },
+  {
+   "sha": "a43eafbf0bb6f0c7b6eb700fe34f7fde2f015304",
+   "date": "2026-06-30",
+   "subject": "fix(CCCPlot): fix rows_split_by and columns_split_by for heatmp with method = 'interaction'",
+   "module": "R/cccplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "CCCPlot interaction heatmap rows_split_by/columns_split_by forwarding in plotthis call."
+  },
+  {
+   "sha": "3f64aafb14e79261e2276f4e053e56ffec1671fe",
+   "date": "2026-06-08",
+   "subject": "fix(FeatureStatPlot): hide column names for heatmap with cell_type bars",
+   "module": "R/featurestatplot.R",
+   "kind": "code",
+   "test": "tests/testthat/test-property-featurestat.R::.feature_stat_plot heatmap hides column names only for cell_type bars",
+   "reason": ""
+  },
+  {
+   "sha": "41eb8c41e2ba5d80c44d279de6492ff83e87b996",
+   "date": "2026-06-08",
+   "subject": "fix: enhance handling of heatmap and dot plot types in FeatureStatPlot function",
+   "module": "R/featurestatplot.R",
+   "kind": "code",
+   "test": "tests/testthat/test-property-featurestat.R::.feature_stat_plot heatmap hides column names only for cell_type bars",
+   "reason": ""
+  },
+  {
+   "sha": "09fc4ae4c5a4608382a33297447d956688edb094",
+   "date": "2026-06-08",
+   "subject": "fix: enhance gene selection logic in MarkersPlot function for heatmap and dot plots",
+   "module": "R/markersplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "MarkersPlot gene-selection logic for heatmap/dot plot types; requires Seurat FindMarkers output."
+  },
+  {
+   "sha": "678884b0a850da25552c8725f2e690471ef13179",
+   "date": "2026-05-14",
+   "subject": "fix(DESCRIPTION): update GiottoClass dependency to use the latest version without a specific commit",
+   "module": "-",
+   "kind": "noncode",
+   "test": null,
+   "reason": "DESCRIPTION/workflow dependency metadata only."
+  },
+  {
+   "sha": "84f7b7c199226ce7bdd53a8352d47cc7b2e49bb6",
+   "date": "2026-05-14",
+   "subject": "fix(DESCRIPTION): update GiottoClass and GiottoUtils dependency versions",
+   "module": "-",
+   "kind": "noncode",
+   "test": null,
+   "reason": "DESCRIPTION dependency version metadata only."
+  },
+  {
+   "sha": "77687760fb3532414b8d777e11721bc981ebc185",
+   "date": "2026-05-14",
+   "subject": "fix(DESCRIPTION): specify exact version for drieslab/GiottoClass dependency",
+   "module": "-",
+   "kind": "noncode",
+   "test": null,
+   "reason": "DESCRIPTION dependency version metadata only."
+  },
+  {
+   "sha": "b457bb7b3c21ed649694e905c73214e79c572f9e",
+   "date": "2026-04-24",
+   "subject": "fix(CellStatPlot): ensure rows_name is set correctly for heatmap arguments",
+   "module": "R/cellstatplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "CellStatPlot heatmap rows_name argument forwarding in plotthis call; rendering-only path."
+  },
+  {
+   "sha": "6ad5861c958d9bc8642136ac7396e3e9bdb90f3b",
+   "date": "2026-04-23",
+   "subject": "fix: fix setting default dimreduction when \"DefaultDimReduc<-` is available",
+   "module": "R/utils.R",
+   "kind": "code",
+   "test": null,
+   "reason": "Seurat default reduction setter compatibility branch; Seurat object integration only."
+  },
+  {
+   "sha": "ab8bcd747a41564b811ce20529b7d2c18dd45967",
+   "date": "2026-04-17",
+   "subject": "fix(ClonalResidencyPlot): refactor segment data handling for improved readability",
+   "module": "R/clonalcompositionplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "Internal refactor of ClonalResidencyPlot segment data handling for readability with behaviour preserved."
+  },
+  {
+   "sha": "027f8b8643b680e9f4ec930ecd737e471f8ab5b5",
+   "date": "2026-04-17",
+   "subject": "fix(ClonalResidencyPlot): remove unused title parameter and update function usage in documentation",
+   "module": "R/clonalcompositionplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "Removes unused title plotting parameter and updates its documentation only."
+  },
+  {
+   "sha": "48337260e501eef8aa481f589632b2a05652c359",
+   "date": "2026-04-10",
+   "subject": "fix: update LLM provider model to use openai/gpt-5.4-nano in vignette",
+   "module": "-",
+   "kind": "noncode",
+   "test": null,
+   "reason": "Vignette LLM provider prompt documentation only."
+  },
+  {
+   "sha": "36b931a0c95bfb1a43ea489e122a48a4f81d2ac6",
+   "date": "2026-04-07",
+   "subject": "fix(ClonalResidencyPlot): update data selection to include unique split_by parameter for upset plots",
+   "module": "R/clonalcompositionplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "ClonalResidencyPlot UpSet data-selection branch; plot rendering path not observable from data-frame helpers."
+  },
+  {
+   "sha": "ed3bbc75510e808fbec40bdbc7ddb0cbba0e703e",
+   "date": "2026-03-28",
+   "subject": "fix: adjust x-axis breaks in ClonalLengthPlot to nearest tens and handle missing breaks",
+   "module": "R/clonalcompositionplot.R",
+   "kind": "code",
+   "test": "tests/testthat/test-property-plots.R::ClonalLengthPlot bar breaks are unnamed rounded bounds and survive missing lengths",
+   "reason": ""
+  },
+  {
+   "sha": "603e364d8c73d41e677601a46bd8381831b52482",
+   "date": "2026-03-28",
+   "subject": "fix: set sample identity for Seurat objects in ClonalLengthPlot function",
+   "module": "R/clonalcompositionplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "ClonalLengthPlot Seurat Idents sample identity assignment; Seurat-object branch."
+  },
+  {
+   "sha": "ab082f37b3d52523a8db9900d2231c4fd82c2ea4",
+   "date": "2026-03-09",
+   "subject": "fix(ClonalVolumePlot): ensure grouping_levels are simplified correctly (fixing order not working)",
+   "module": "R/clonalcompositionplot.R",
+   "kind": "code",
+   "test": "tests/testthat/test-property-plots.R::ClonalVolumePlot keeps explicit grouping level order for multiple groupings",
+   "reason": ""
+  },
+  {
+   "sha": "0cbef5898162c6beea8e1f92fe5365a051a46c19",
+   "date": "2026-02-24",
+   "subject": "fix(ClonalStatPlot): streamline xlab assignment for clarity in plots",
+   "module": "R/clonalstatplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "ClonalStatPlot xlab default assignment cosmetic cleanup only."
+  },
+  {
+   "sha": "f733723314d6420e5ea88ce52ff7ebfd5472ae17",
+   "date": "2026-02-22",
+   "subject": "fix(clone_selectors): ensure id column values are returned as characters",
+   "module": "R/clonalutils.R",
+   "kind": "code",
+   "test": "tests/testthat/test-property-clonal.R::clone selectors return id output as character regardless of id column type",
+   "reason": ""
+  },
+  {
+   "sha": "e881b95bf2fa821e6d0ff9473045104f95f861a7",
+   "date": "2026-02-22",
+   "subject": "fix(clone_selectors): make selectors work for data from clonal_size_data()",
+   "module": "R/clonalutils.R",
+   "kind": "code",
+   "test": "tests/testthat/test-property-clonal.R::long clonal_size_data selectors agree with wide weighted selection",
+   "reason": ""
+  },
+  {
+   "sha": "a8ae1586e0da1f4d02aa733ee5a8c4b26b41efb5",
+   "date": "2026-02-14",
+   "subject": "fix(ClonalScatterPlot): normalize counts using maximum of sum counts to avoid skewed plot with imbalanced number of clones for the two groups",
+   "module": "R/clonalcompositionplot.R",
+   "kind": "code",
+   "test": "tests/testthat/test-property-clonal.R::ClonalScatterPlot normalization uses the maximum group total as denominator",
+   "reason": ""
+  },
+  {
+   "sha": "14726d37750bf06580b3be55d2a95a03aef73072",
+   "date": "2026-02-12",
+   "subject": "fix: ensure groups are treated as factors in long format and update group_by behavior",
+   "module": "R/clonalutils.R",
+   "kind": "code",
+   "test": "tests/testthat/test-property-clonal.R::long clonal_size_data selectors agree with wide weighted selection",
+   "reason": ""
+  },
+  {
+   "sha": "8940dc2051d97353f1597f99288bedef5dd43f29",
+   "date": "2026-02-10",
+   "subject": "fix: update data binding in CellDimPlot to exclude redundant metadata columns",
+   "module": "R/celldimplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "CellDimPlot Seurat metadata data-binding cleanup; requires Seurat dimensional reduction input."
+  },
+  {
+   "sha": "8532b0e5f2c0ca6380b8f5ea4d76e990a2b1de34",
+   "date": "2026-02-10",
+   "subject": "fix: enhance clonal size data function to handle empty groupings and improve data processing",
+   "module": "R/clonalutils.R",
+   "kind": "code",
+   "test": "tests/testthat/test-property-clonal.R::clonal_size_data handles empty/single groupings and preserves dots in group values",
+   "reason": ""
+  },
+  {
+   "sha": "d8f30a65ee8ca5f807922e0f76c7f7dc02fc7ce0",
+   "date": "2026-02-09",
+   "subject": "fix: update fill parameter in BarPlot function for enrichment plots (adopting plotthis v0.10.1)",
+   "module": "R/enrichmentplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "plotthis BarPlot fill argument adaptation in EnrichmentPlot rendering path only."
+  },
+  {
+   "sha": "c7eca8946e9af07268ed73f9c1d59180be7474c1",
+   "date": "2026-01-26",
+   "subject": "fix: update condition for group_by and ident validation in CellDimPlot and CellVelocityPlot functions",
+   "module": "R/celldimplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "CellDimPlot/CellVelocityPlot Seurat group_by/ident validation; requires Seurat velocity/embedding context."
+  },
+  {
+   "sha": "3f09e3d6f4532c18206ab4f26bcbd3ec26bd3701",
+   "date": "2026-01-18",
+   "subject": "fix: keep orders (levels of factors) of grouping variables for clonal functions",
+   "module": "R/clonalcompositionplot.R",
+   "kind": "code",
+   "test": "tests/testthat/test-property-clonal.R::clonal grouping levels preserve factor levels and explicit order",
+   "reason": ""
+  },
+  {
+   "sha": "391ea3f85682ec93ab5f247b4089331c745e35bb",
+   "date": "2026-01-08",
+   "subject": "fix(SCPlotterChat): correct ellipsis (non-ASCII) formatting in decision process comments to ASCII characters",
+   "module": "R/chat.R",
+   "kind": "code",
+   "test": null,
+   "reason": "Comment/string punctuation cleanup only in SCPlotterChat decision-process comments."
+  },
+  {
+   "sha": "2e09abd6d2c150a83d98122db1714be914b8774c",
+   "date": "2026-01-08",
+   "subject": "fix(SCPlotterChat): optimize the prompts for better and more accurate output",
+   "module": "R/chat.R",
+   "kind": "code",
+   "test": null,
+   "reason": "LLM prompt wording and vignette/README documentation only."
+  },
+  {
+   "sha": "eee5cecb8bcf74fc559ee0957c6da99c941bd854",
+   "date": "2026-01-08",
+   "subject": "fix(SCPlotterChat): suppress plot display by redirecting to a null device",
+   "module": "R/chat.R",
+   "kind": "code",
+   "test": null,
+   "reason": "SCPlotterChat interactive null-device plot suppression; requires live LLM/chat session."
+  },
+  {
+   "sha": "9e9b9650278ad5b724bbd26f9ee2f0a9a333a634",
+   "date": "2025-11-27",
+   "subject": "fix(MarkersPlot): exclude groups that failed DE analysis from plotting",
+   "module": "R/markersplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "MarkersPlot filtering of groups whose Seurat FindMarkers differential-expression run failed."
+  },
+  {
+   "sha": "be19eabfb507f0f0c7f894c8f28aab6e1fb31225",
+   "date": "2025-11-24",
+   "subject": "fix(MarkersPlot): handle errors when subsetting object features",
+   "module": "R/markersplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "MarkersPlot error handling when subsetting Seurat object features; Seurat feature-subset path."
+  },
+  {
+   "sha": "201b0daeea2dbdd66af3c5fceda5b11e84108b50",
+   "date": "2025-11-17",
+   "subject": "fix(ClonalDiversityPlot): fix calculating Gini coefficient",
+   "module": "R/clonaldivplot.R",
+   "kind": "code",
+   "test": "tests/testthat/test-property-clonal.R::ClonalDiversity gini.coeff matches the Gini mean-difference definition",
+   "reason": ""
+  },
+  {
+   "sha": "4c756d47bafa9ae6abf87d1cafca010fee707329",
+   "date": "2025-11-12",
+   "subject": "fix(conda) pin bioconductor-screpertoire version",
+   "module": "-",
+   "kind": "noncode",
+   "test": null,
+   "reason": "Conda packaging pin only (conda/meta.yaml)."
+  },
+  {
+   "sha": "5208327354b1dbb98c9d7aa82ad71bddb1b45c85",
+   "date": "2025-11-09",
+   "subject": "fix(MarkersPlot): set default value_fill to 0 for improved heatmap visualization",
+   "module": "R/markersplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "MarkersPlot default heatmap value_fill option for rendering; FindMarkers-based plotting path."
+  },
+  {
+   "sha": "15f8e2136388663964c9eb97bcaa3963e7038c6e",
+   "date": "2025-11-05",
+   "subject": "fix(clonal_size_data): update names_sep to names_pattern for better regex handling",
+   "module": "R/clonalutils.R",
+   "kind": "code",
+   "test": "tests/testthat/test-property-clonal.R::clonal_size_data handles empty/single groupings and preserves dots in group values",
+   "reason": ""
+  },
+  {
+   "sha": "96c27cfb1109c9bc7f5b3f3160314823bfbe3cde",
+   "date": "2025-11-05",
+   "subject": "fix(ClonalLengthPlot): adjust quantile breaks calculation for bar plot",
+   "module": "R/clonalcompositionplot.R",
+   "kind": "code",
+   "test": "tests/testthat/test-property-plots.R::ClonalLengthPlot bar breaks are unnamed rounded bounds and survive missing lengths",
+   "reason": ""
+  },
+  {
+   "sha": "c2f2ffae31f62659ebc1e51dfbe83cbc81013866",
+   "date": "2025-11-04",
+   "subject": "fix(ClonalLengthPlot): ensure quantile breaks are unname'd (actual number instead of percentile)",
+   "module": "R/clonalcompositionplot.R",
+   "kind": "code",
+   "test": "tests/testthat/test-property-plots.R::ClonalLengthPlot bar breaks are unnamed rounded bounds and survive missing lengths",
+   "reason": ""
+  },
+  {
+   "sha": "0ec407d584dde10dbe3ab9acfd4bc4593b85b74b",
+   "date": "2025-11-04",
+   "subject": "fix(screp_subset): update Seurat object handling to use tidyseurat",
+   "module": "R/clonalutils.R",
+   "kind": "code",
+   "test": null,
+   "reason": "screp_subset Seurat/tidyseurat integration branch; list-format filtering behaviour is unchanged."
+  },
+  {
+   "sha": "2ce3f0eb23514088c67e14f3e205959df0174084",
+   "date": "2025-10-22",
+   "subject": "fix(MarkersPlot): swap subsetting genes and comparisons to avoid \"incorrect number of dimensions\" error",
+   "module": "R/markersplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "MarkersPlot internal subsetting order around Seurat FindMarkers comparisons."
+  },
+  {
+   "sha": "1efff6f375c02169b8d028d5d909cf1d63a7fcaa",
+   "date": "2025-10-17",
+   "subject": "test: fix tests for top() when default order to \"-.n\"",
+   "module": "-",
+   "kind": "noncode",
+   "test": null,
+   "reason": "Test-only update (tests/testthat/test-clone_selectors_top.R)."
+  },
+  {
+   "sha": "65fbf1e3d5f8b6f566bedf19a21ef14c0ff9f814",
+   "date": "2025-10-16",
+   "subject": "fix(MarkersPlot): correct variable reference for order_by in JitterPlot function",
+   "module": "R/markersplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "MarkersPlot JitterPlot order_by variable reference cleanup in plotting call."
+  },
+  {
+   "sha": "543446ae517f1636447b6cd23862569a4fa4943d",
+   "date": "2025-10-13",
+   "subject": "fix(MarkersPlot): fix when ident_2 is NULL while running FindMarkers",
+   "module": "R/markersplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "MarkersPlot FindMarkers comparison handling when ident_2 is NULL; Seurat DE-dependent."
+  },
+  {
+   "sha": "12b50a486fb0c06dfe53dca97ad1e8bb23ef7fcf",
+   "date": "2025-10-12",
+   "subject": "fix(FeatureStatPlot): handle NA values in dot size calculation",
+   "module": "R/featurestatplot.R",
+   "kind": "code",
+   "test": "tests/testthat/test-property-featurestat.R::.feature_stat_plot dot size ignores NA values",
+   "reason": ""
+  },
+  {
+   "sha": "b6c7102a2117843fd2a0618410531360bd0d2e12",
+   "date": "2025-09-09",
+   "subject": "fix(featurestatplot): improve feature group handling in data frame",
+   "module": "R/featurestatplot.R",
+   "kind": "code",
+   "test": "tests/testthat/test-property-featurestat.R::FeatureStatPlot named feature groups become a factor with levels in given order",
+   "reason": ""
+  },
+  {
+   "sha": "fad7e3563c07e0da22963d6f2dcad0eb5e8ac974",
+   "date": "2025-08-06",
+   "subject": "fix(clonal_size_data): fix when grouping is not Sample",
+   "module": "R/clonalutils.R",
+   "kind": "code",
+   "test": "tests/testthat/test-property-clonal.R::clonal_size_data handles empty/single groupings and preserves dots in group values",
+   "reason": ""
+  },
+  {
+   "sha": "973324dc60841faa78ad944fe20b6a470606ea22",
+   "date": "2025-07-25",
+   "subject": "fix(EnrichmentPlot): improve error handling for enrichr data preparation",
+   "module": "R/enrichmentplot.R",
+   "kind": "code",
+   "test": "tests/testthat/test-property-enrichment.R::EnrichmentPlot enrichr input falls back to inferring n_input from Genes",
+   "reason": ""
+  },
+  {
+   "sha": "e53774b0837694567a4c6d4ccb86fef2dd6c314a",
+   "date": "2025-07-18",
+   "subject": "fix(CellDimPlot/FeatureStatPlot): fix when reduction is only on a subset of cells",
+   "module": "R/celldimplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "Seurat reduction-subset cell alignment in CellDimPlot/FeatureStatPlot; requires reduced-dim Seurat object."
+  },
+  {
+   "sha": "323a24c63460d99c912da11f9d1c6c8efc66f4ab",
+   "date": "2025-07-15",
+   "subject": "fix(EnrichmentPlot): ensure unique top terms in EnrichmentPlot by disabling ties in slice_min",
+   "module": "R/enrichmentplot.R",
+   "kind": "code",
+   "test": "tests/testthat/test-property-enrichment.R::EnrichmentPlot top_term keeps exactly top_term rows even when significance ties",
+   "reason": ""
+  },
+  {
+   "sha": "925d6f75799fcb333b5cad8e9d5a9483924e58b2",
+   "date": "2025-06-25",
+   "subject": "docs: add examples for velocity plot ([#11)",
+   "module": "R/celldimplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "Examples/documentation and CI/pkdown config only for velocity plots."
+  },
+  {
+   "sha": "542446b7f73834d1384b76c4425f553fb243b09d",
+   "date": "2025-06-25",
+   "subject": "fix: rename velocity_embedding parameter to v_embedding in CellVelocityPlot.Seurat function",
+   "module": "R/celldimplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "S3 method parameter rename (velocity_embedding -> v_embedding) and docs alignment in CellVelocityPlot."
+  },
+  {
+   "sha": "2fcfc617685b055269f0df8e4e2c2612625f38c1",
+   "date": "2025-06-24",
+   "subject": "fix: adjust x and y coordinates based on assay type in SpatPlot.Seurat.FOV function",
+   "module": "R/spatialplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "SpatPlot Seurat FOV x/y coordinate adjustment; requires Seurat spatial image object."
+  },
+  {
+   "sha": "69cd528cabddc705df8daa827a0fe698a9c722cf",
+   "date": "2025-06-13",
+   "subject": "chore: fix checks",
+   "module": "R/spatialplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "R CMD check fixes and documentation updates only (DESCRIPTION, R/spatialplot.R roxygen, man)."
+  },
+  {
+   "sha": "ddf2872ba3397a37a32bd35bcc0f5d7f337ec3f1",
+   "date": "2025-05-30",
+   "subject": "fix: fix empty groupings for merge_clonal_groupings",
+   "module": "R/clonalcompositionplot.R",
+   "kind": "code",
+   "test": "tests/testthat/test-property-clonal.R::merge_clonal_groupings handles empty and multi-column groupings without row loss",
+   "reason": ""
+  },
+  {
+   "sha": "23dc52e74ff7a1abe65c42402476e6800d5f0ae2",
+   "date": "2025-05-16",
+   "subject": "docs: fix links for venn and upset plot references in ClonalResidencyPlot documentation",
+   "module": "-",
+   "kind": "noncode",
+   "test": null,
+   "reason": "Documentation links only in man/ClonalResidencyPlot.Rd."
+  },
+  {
+   "sha": "ae3eba648418b4b65b5b1db7b696312b72b65d45",
+   "date": "2025-04-25",
+   "subject": "chore: update scRepertoire dependency (BorchLab/scRepertoire#493)",
+   "module": "-",
+   "kind": "noncode",
+   "test": null,
+   "reason": "Dependency metadata only (DESCRIPTION and conda/meta.yaml)."
+  },
+  {
+   "sha": "ee06f0876c2d30b309f66cf0d98a170969c62904",
+   "date": "2025-04-12",
+   "subject": "fix(ClonalOverlapPlot): adopt plotthis 0.6.2 for label in heatmap",
+   "module": "R/clonalstatplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "ClonalOverlapPlot plotthis 0.6.2 heatmap label API adaptation."
+  },
+  {
+   "sha": "ba983f5abe94677d49969d9622ad80e01793bf63",
+   "date": "2025-03-18",
+   "subject": "fix: fix 'split_by' not working for various plot types in CCCPlot",
+   "module": "R/cccplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "CCCPlot split_by dispatch across plot types in plotthis rendering path."
+  },
+  {
+   "sha": "ca61706530015a5dd82ff5806cc845a84b0f135a",
+   "date": "2025-02-10",
+   "subject": "fix: include 'group_by' in grouping for bar plot in FeatureStatPlot",
+   "module": "R/featurestatplot.R",
+   "kind": "code",
+   "test": "tests/testthat/test-property-featurestat.R::.feature_stat_plot bar aggregation includes group_by and feature columns",
+   "reason": ""
+  },
+  {
+   "sha": "ab908c54acea48f9f9fe827d03d6cc0fbd873fcc",
+   "date": "2025-01-13",
+   "subject": "fix: handle 'split_by' parameter in ChordPlot for two genes in ClonalGeneUsagePlot",
+   "module": "R/clonalgeneusageplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "ClonalGeneUsagePlot ChordPlot split_by handling for dual-gene rendering mode."
+  },
+  {
+   "sha": "08ae9aa7f7ad29ca5e3b5ef4d456cd71ba646cb9",
+   "date": "2025-01-12",
+   "subject": "fix: update documentation to use scplotter functions in examples",
+   "module": "R/clonalutils.R",
+   "kind": "code",
+   "test": null,
+   "reason": "Roxygen examples and documentation only in R/clonalutils.R."
+  },
+  {
+   "sha": "e345b7a638ef84c4971b11d3bd365cccdaa88342",
+   "date": "2025-01-12",
+   "subject": "fix: update DESCRIPTION to include additional remote repository",
+   "module": "-",
+   "kind": "noncode",
+   "test": null,
+   "reason": "DESCRIPTION Remotes metadata only."
+  },
+  {
+   "sha": "6c035718a2694b10ae16ebbd9b2edb9ef1914ace",
+   "date": "2025-01-12",
+   "subject": "docs: fix cross-links to plotthis functions",
+   "module": "R/cccplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "Roxygen cross-link documentation only across R source comments."
+  },
+  {
+   "sha": "59c825bdbd6f06196d4dd635303195211bd9fb1c",
+   "date": "2025-01-12",
+   "subject": "fix: fix all places using SankeyPlot to adopt plotthis 0.5.1",
+   "module": "R/cccplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "plotthis 0.5.1 SankeyPlot API migration across R sources; rendering compatibility only."
+  },
+  {
+   "sha": "75092c6ca3b40f299033c5bc7b0c46be49560572",
+   "date": "2025-01-11",
+   "subject": "fix(CellStatPlot): update sankey plot to adopt plotthis 0.5.1",
+   "module": "R/cellstatplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "plotthis 0.5.1 SankeyPlot API adaptation in CellStatPlot."
+  },
+  {
+   "sha": "6be2a4234775e2984088b6feec7b7295ffa29b16",
+   "date": "2025-01-02",
+   "subject": "fix: fix 'scale = TRUE' not working for ClonalCompositionPlot with method \"homeo\"",
+   "module": "R/clonalstatplot.R",
+   "kind": "code",
+   "test": "tests/testthat/test-property-plots.R::ClonalCompositionPlot scale=TRUE normalizes within group for method homeo",
+   "reason": ""
+  },
+  {
+   "sha": "3c78c03b425bb7698726d223ac99b148fe8ea6b8",
+   "date": "2024-12-10",
+   "subject": "fix(ClonalDiversity): fix `n_boots` not working",
+   "module": "R/clonaldivplot.R",
+   "kind": "code",
+   "test": "tests/testthat/test-property-clonal.R::ClonalDiversity bootstrap keeps one finite row per sample and n_boots=0 is deterministic",
+   "reason": ""
+  },
+  {
+   "sha": "7a964ee42822db91a19a75be8aa6d76790e33c5d",
+   "date": "2024-11-05",
+   "subject": "docs: fix URLs in README and other docs",
+   "module": "R/data.R",
+   "kind": "code",
+   "test": null,
+   "reason": "Documentation URLs and roxygen comments only (DESCRIPTION, R/data.R, README, man)."
+  },
+  {
+   "sha": "8251d0187ac7b2d7840649a45a88b6ae15ab4674",
+   "date": "2024-10-31",
+   "subject": "docs: fix link for scRepertoire in README",
+   "module": "-",
+   "kind": "noncode",
+   "test": null,
+   "reason": "README documentation link only."
+  },
+  {
+   "sha": "180fe7ee44190303d2bb24e95eba5ab5c22a4a4a",
+   "date": "2024-10-31",
+   "subject": "fix: fix Some of the methods for ClonalDiversityPlot not working (#5)",
+   "module": "R/clonaldivplot.R",
+   "kind": "code",
+   "test": "tests/testthat/test-property-clonal.R::ClonalDiversity computes finite values for every supported method",
+   "reason": ""
+  },
+  {
+   "sha": "a1608d29ac7d2b33a797d6a2979270e2b87cd0a8",
+   "date": "2024-10-14",
+   "subject": "style: fix CMD check issues",
+   "module": "-",
+   "kind": "noncode",
+   "test": null,
+   "reason": "R CMD check metadata only (DESCRIPTION)."
+  },
+  {
+   "sha": "88b6380508b31c90108375c3b781ad27db0f9924",
+   "date": "2024-10-14",
+   "subject": "style: fix CMD check issues",
+   "module": "-",
+   "kind": "noncode",
+   "test": null,
+   "reason": "Documentation man page only (man/pancreas_sub.Rd)."
+  },
+  {
+   "sha": "33d039bf9883a7272f3da4094961da7572aa5612",
+   "date": "2024-10-14",
+   "subject": "style: fix CMD check issues",
+   "module": "R/data.R",
+   "kind": "code",
+   "test": null,
+   "reason": "R CMD check/style fixes only across workflow metadata, DESCRIPTION and roxygen data docs."
+  },
+  {
+   "sha": "bcb9304227b89945e1f3208d488bcda452bc2725",
+   "date": "2024-10-14",
+   "subject": "style: fix CMD check issues",
+   "module": "-",
+   "kind": "noncode",
+   "test": null,
+   "reason": "Documentation/data-check metadata only (workflow, DESCRIPTION, data, Rd)."
+  },
+  {
+   "sha": "f2a47d25f1b1012e27ade05906a40744fd269fe9",
+   "date": "2024-10-14",
+   "subject": "style: update .Rbuildignore and .github/workflows/main.yml to fix CMD check issues",
+   "module": "R/data.R",
+   "kind": "code",
+   "test": null,
+   "reason": "R CMD check/build-ignore metadata and roxygen data docs only."
+  },
+  {
+   "sha": "728e5a09ef72a745a4fe139214f79fbdf90dc659",
+   "date": "2024-10-13",
+   "subject": "style: fix R CMD check",
+   "module": "R/celldimplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "R CMD check/style fixes across roxygen comments, DESCRIPTION and metadata only."
+  },
+  {
+   "sha": "7089af7c52c312a155b1a21596eba9a56d7f133c",
+   "date": "2024-10-04",
+   "subject": "fix: fix sankey plot in CellStatPlot",
+   "module": "R/cellstatplot.R",
+   "kind": "code",
+   "test": null,
+   "reason": "CellStatPlot SankeyPlot rendering adaptation for plotthis compatibility."
+  }
+ ]
+}
