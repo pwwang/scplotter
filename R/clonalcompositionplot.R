@@ -60,7 +60,6 @@
 #'   `combine = FALSE` is passed via `...`.
 #' @importFrom tidyr separate
 #' @importFrom plotthis BarPlot BoxPlot ViolinPlot
-#' @importFrom scRepertoire clonalQuant
 #' @export
 #' @examples
 #' \donttest{
@@ -111,7 +110,7 @@ ClonalVolumePlot <- function(
     }
     grouping_levels <- get_clonal_grouping_levels(data, all_groupings, order)
     data <- merge_clonal_groupings(data, all_groupings)
-    data <- clonalQuant(data,
+    data <- scRepertoire::clonalQuant(data,
         cloneCall = clone_call, chain = chain, scale = scale,
         group.by = ".group", exportTable = TRUE
     )
@@ -229,7 +228,6 @@ ClonalVolumePlot <- function(
 #' @importFrom tidyr full_seq complete
 #' @importFrom dplyr group_modify
 #' @importFrom plotthis Histogram DensityPlot
-#' @importFrom scRepertoire clonalAbundance
 #' @export
 #' @examples
 #' \donttest{
@@ -263,7 +261,7 @@ ClonalAbundancePlot <- function(
     grouping_levels <- get_clonal_grouping_levels(data, all_groupings, order)
     data <- merge_clonal_groupings(data, all_groupings)
     if (length(all_groupings) > 0) {
-        data <- clonalAbundance(data,
+        data <- scRepertoire::clonalAbundance(data,
             cloneCall = clone_call, chain = chain,
             group.by = ".group", exportTable = TRUE
         )
@@ -276,7 +274,7 @@ ClonalAbundancePlot <- function(
             }
         }
     } else {
-        data <- clonalAbundance(data,
+        data <- scRepertoire::clonalAbundance(data,
             cloneCall = clone_call, chain = chain,
             group.by = group_by, exportTable = TRUE
         )
@@ -377,10 +375,8 @@ ClonalAbundancePlot <- function(
 #' @importFrom rlang syms
 #' @importFrom dplyr summarise n n_distinct
 #' @importFrom tidyr separate
-#' @importFrom SeuratObject Idents<-
 #' @importFrom ggplot2 element_blank scale_x_discrete element_line
 #' @importFrom plotthis BarPlot
-#' @importFrom scRepertoire clonalLength
 #' @export
 #' @examples
 #' \donttest{
@@ -414,12 +410,12 @@ ClonalLengthPlot <- function(
 
     if (identical(all_groupings, "Sample")) {
         if (inherits(data, "Seurat")) {
-            Idents(data) <- "Sample"
+            SeuratObject::Idents(data) <- "Sample"
         }
-        data <- clonalLength(data, cloneCall = clone_call, chain = chain, exportTable = TRUE)
+        data <- scRepertoire::clonalLength(data, cloneCall = clone_call, chain = chain, exportTable = TRUE)
         data$Sample <- data$values
     } else {
-        data <- clonalLength(data,
+        data <- scRepertoire::clonalLength(data,
             cloneCall = clone_call, chain = chain, group.by = ".group",
             exportTable = TRUE
         )
@@ -834,7 +830,6 @@ DummyClonalScatterPlot <- function(df, group_by, scatter_cor, size_by, ...) {
 #' @importFrom utils combn
 #' @importFrom dplyr distinct rename_with select across starts_with ends_with %>% filter
 #' @importFrom tidyr pivot_longer separate pivot_wider unite
-#' @importFrom scRepertoire clonalScatter
 #' @importFrom plotthis ScatterPlot VennDiagram UpsetPlot
 #' @examples
 #' \donttest{
@@ -1205,7 +1200,6 @@ ClonalResidencyPlot <- function(
 #' @importFrom dplyr %>% mutate summarise ungroup n
 #' @importFrom tidyr pivot_longer separate
 #' @importFrom plotthis BarPlot RingPlot BoxPlot ViolinPlot
-#' @importFrom scRepertoire clonalHomeostasis clonalProportion
 #' @export
 #' @examples
 #' \donttest{
@@ -1259,10 +1253,10 @@ ClonalCompositionPlot <- function(
         grouping_levels <- get_clonal_grouping_levels(data, all_groupings, order)
         data <- merge_clonal_groupings(data, all_groupings)
         if (method == "top") {
-            data <- clonalProportion(data, cloneCall = clone_call, chain = chain,
+            data <- scRepertoire::clonalProportion(data, cloneCall = clone_call, chain = chain,
                 clonalSplit = clone_split, group.by = ".group", exportTable = TRUE)
         } else {
-            data <- clonalHomeostasis(data, cloneCall = clone_call, chain = chain,
+            data <- scRepertoire::clonalHomeostasis(data, cloneCall = clone_call, chain = chain,
                 cloneSize = clone_split, group.by = ".group", exportTable = TRUE)
         }
         data <- as.data.frame(data)
@@ -1454,7 +1448,6 @@ ClonalCompositionPlot <- function(
 #' @importFrom rlang syms
 #' @importFrom dplyr %>% filter
 #' @importFrom tidyr separate pivot_longer unite
-#' @importFrom scRepertoire clonalOverlap
 #' @export
 #' @examples
 #' \donttest{
@@ -1488,7 +1481,7 @@ ClonalOverlapPlot <- function(
     all_groupings <- unique(c(group_by, split_by))
     grouping_levels <- get_clonal_grouping_levels(data, all_groupings, order)
     data <- merge_clonal_groupings(data, all_groupings)
-    data <- clonalOverlap(data, cloneCall = clone_call, chain = chain, group.by = ".group",
+    data <- scRepertoire::clonalOverlap(data, cloneCall = clone_call, chain = chain, group.by = ".group",
         method = method, exportTable = TRUE)
     if (isTRUE(full)) {
         data[lower.tri(data)] <- t(data)[lower.tri(data)]

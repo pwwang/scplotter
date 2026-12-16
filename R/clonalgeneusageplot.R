@@ -196,7 +196,6 @@
 #' @importFrom dplyr mutate rename slice_max summarise pull filter all_of ungroup
 #' @importFrom tidyr separate
 #' @importFrom ggplot2 unit element_blank
-#' @importFrom scRepertoire vizGenes
 #' @importFrom plotthis BarPlot Heatmap ChordPlot SankeyPlot
 #' @export
 #' @examples
@@ -257,7 +256,7 @@ ClonalGeneUsagePlot <- function(
     ## merge_clonal_groupings() writes when there is nothing to group by matches nothing and
     ## every row is dropped. Rename it to a placeholder; with no groupings the label is
     ## never used downstream.
-    new_vizgenes <- "summary.fun" %in% names(formals(vizGenes))
+    new_vizgenes <- "summary.fun" %in% names(formals(scRepertoire::vizGenes))
     if (length(all_groupings) == 0 && new_vizgenes) {
         if (inherits(data, "Seurat")) {
             data@meta.data$.group <- "All"
@@ -275,7 +274,7 @@ ClonalGeneUsagePlot <- function(
         input.data = data, x.axis = genes, y.axis = genes2, group.by = ".group",
         exportTable = TRUE
     )
-    if ("scale" %in% names(formals(vizGenes))) {
+    if ("scale" %in% names(formals(scRepertoire::vizGenes))) {
         viz_args$scale <- scale
     }
     ## >= 2.5.0 returns a matrix whose values follow `summary.fun` (default "percent",
@@ -284,7 +283,7 @@ ClonalGeneUsagePlot <- function(
     if (new_vizgenes) {
         viz_args$summary.fun <- "count"
     }
-    data <- do.call(vizGenes, viz_args)
+    data <- do.call(scRepertoire::vizGenes, viz_args)
     data <- .gene_usage_long(data, genes2)
     if (is.null(genes2)) {
         stopifnot("[ClonalGeneUsagePlot] 'genes' must be of length 2." = plot_type != "sankey")

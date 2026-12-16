@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "package": "scplotter",
+  "task": "t_1af1406c",
+  "generated_at": "2026-12-16T00:58:27-0700",
+  "git": {
+    "base_ref": "origin/master",
+    "working_branch": "opt/aggressive-optimization"
+  },
+  "environment": {
+    "r_version": "R version 4.5.3 (2026-03-11)",
+    "platform": "x86_64-conda-linux-gnu",
+    "cpu_count": 32,
+    "rscript": "/home/pwwang/miniconda3/lib/R/bin/Rscript"
+  },
+  "cold_load": {
+    "command": "Rscript --vanilla -e '.libPaths(c(<templib>, .libPaths())); invisible(loadNamespace(\"scplotter\"))'",
+    "runs": 5,
+    "startup_seconds": {
+      "median": 0.182000000000002,
+      "min": 0.149000000000001,
+      "max": 0.198999999999998,
+      "runs": [0.182000000000002, 0.198999999999998, 0.189, 0.150000000000006, 0.149000000000001]
+    },
+    "load_seconds": {
+      "median": 4.353,
+      "min": 4.006,
+      "max": 9.29,
+      "runs": [4.353, 4.46400000000001, 4.32599999999999, 4.006, 9.29]
+    },
+    "delta_seconds": 4.171
+  },
+  "pure_call": {
+    "description": "no stable exported pure callable identified (exports are plot functions over Seurat objects)",
+    "probe_kind": "import_only",
+    "note": "no stable exported pure callable identified for this package; only cold_load is recorded"
+  }
+}
