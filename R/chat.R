@@ -77,7 +77,7 @@
 #' if (FALSE) {
 #' # Setup LLM provider (requires an API key)
 #' provider <- tidyprompt::llm_provider_openrouter(
-#'   parameters = list(model = "~z-ai/glm-flash-latest", stream =
+#'   parameters = list(model = "~deepseek/deepseek-v4-flash-latest", stream =
 #'     getOption("tidyprompt.stream", TRUE)),
 #'   verbose = getOption("tidyprompt.verbose", TRUE),
 #'   url = "https://openrouter.ai/api/v1/chat/completions",
