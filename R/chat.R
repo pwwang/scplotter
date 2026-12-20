@@ -76,10 +76,12 @@
 #' \donttest{
 #' if (FALSE) {
 #' # Setup LLM provider (requires an API key)
-#' provider <- tidyprompt::llm_provider_openai(
-#'     parameters = list(model = "deepseek-v4-flash", stream = TRUE),
-#'     url = "https://api.deepseek.com/chat/completions",
-#'     api_key = Sys.getenv("OPENAI_API_KEY")
+#' provider <- tidyprompt::llm_provider_openrouter(
+#'   parameters = list(model = "~z-ai/glm-flash-latest", stream =
+#'     getOption("tidyprompt.stream", TRUE)),
+#'   verbose = getOption("tidyprompt.verbose", TRUE),
+#'   url = "https://openrouter.ai/api/v1/chat/completions",
+#'   api_key = Sys.getenv("OPENROUTER_API_KEY")
 #' )
 #'
 #' # Create chat instance
