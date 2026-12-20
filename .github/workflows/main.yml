@@ -72,7 +72,17 @@ jobs:
             remotes::install_github("BorchLab/immReferent@v0.99.7")
             remotes::install_github("BorchLab/immApex@1.7.1")
           }
-          remotes::install_github(paste0("BorchLab/scRepertoire@v", screp_version))
+
+          # BiocParallel 1.44.0 needs its patched Boost 1.87 headers. BH 1.93 changed
+          # construct_n() to take a SegmentManager argument. Pin BH to the last good release.
+          install.packages(
+            "https://cran.r-project.org/src/contrib/Archive/BH/BH_1.90.0-1.tar.gz",
+            repos = NULL, type = "source"
+          )
+          remotes::install_github(
+            paste0("BorchLab/scRepertoire@v", screp_version),
+            upgrade = "never"
+          )
         env:
           SCREP_VERSION: ${{ matrix.screp }}
 
