@@ -329,10 +329,12 @@ SCPlotterChat <- R6::R6Class(
                     )
                 },
                 validation_fn = function(response) {
-                    # Check if the response is a valid R variable name
-                    if (!grepl("^[a-zA-Z.][a-zA-Z0-9_.:]*$", response)) {
-                        return(tidyprompt::llm_feedback("Provide a valid R variable name or namespace::name format."))
+                    # Accept qualified names, unqualified names matching a unique dataset,
+                    # and names wrapped in quotes/backticks
+                    if (!is.null(resolve_dataset_name(response, names(private$datasets)))) {
+                        return(TRUE)
                     }
+                    response <- trimws(response)
                     if (identical(response, "None")) {
                         if (
                             length(private$history) > 0 &&
@@ -340,12 +342,16 @@ SCPlotterChat <- R6::R6Class(
                         ) {
                             return(tidyprompt::llm_feedback("There are data object names in the chat history. Provide a valid data object name."))
                         }
+                        # Do not accept "None" when the request names an available dataset
+                        if (!is.null(find_dataset_in_prompt(prompt, names(private$datasets)))) {
+                            return(tidyprompt::llm_feedback("The request names an available data object. Provide that data object name."))
+                        }
                         return(TRUE)
                     }
-                    if (!response %in% names(private$datasets)) {
-                        return(tidyprompt::llm_feedback("The data object is not available. It is not in the list of available ones."))
+                    if (!grepl("^[a-zA-Z.][a-zA-Z0-9_.:]*$", response)) {
+                        return(tidyprompt::llm_feedback("Provide a valid R variable name or namespace::name format."))
                     }
-                    return(TRUE)
+                    return(tidyprompt::llm_feedback("The data object is not available. It is not in the list of available ones."))
                 }
             )
 
@@ -666,7 +672,12 @@ SCPlotterChat <- R6::R6Class(
             tool_info <- private$get_tool_info(tool_name)
             if (is.null(private$data)) {
                 data_name <- private$locate_data(prompt, attr(tool_info, "datatype"), verbose)
-                if (is.null(data_name) || identical(data_name, "None")) {
+                data_name <- resolve_dataset_name(data_name, names(private$datasets))
+                if (is.null(data_name)) {
+                    # Fall back to a dataset explicitly named in the request
+                    data_name <- find_dataset_in_prompt(prompt, names(private$datasets))
+                }
+                if (is.null(data_name)) {
                     stop("No data set can be located from your request. Try again with a revised request or set the data manually with `chat$set_data(...)`.")
                 }
                 cat("Data object identified: ", data_name, "\n")
@@ -685,3 +696,42 @@ SCPlotterChat <- R6::R6Class(
         }
     )
 )
+
+# Resolve an LLM-provided dataset choice to a qualified entry in `datasets`.
+# Accepts exact `pkg::item` names, unqualified item names when unique, and
+# names wrapped in quotes or backticks. Returns NULL if unresolvable.
+resolve_dataset_name <- function(name, datasets) {
+    if (!is.character(name) || length(name) != 1 || is.na(name)) {
+        return(NULL)
+    }
+    name <- trimws(name)
+    name <- sub("^(['\"`])(.*)\\1$", "\\2", name)
+    if (name %in% datasets) {
+        return(name)
+    }
+    matches <- datasets[sub("^.*::", "", datasets) == name]
+    if (length(matches) == 1) {
+        return(matches)
+    }
+    NULL
+}
+
+# Return the qualified dataset whose (unqualified) name is mentioned in `prompt`,
+# if exactly one available dataset is mentioned.
+find_dataset_in_prompt <- function(prompt, datasets) {
+    if (!is.character(prompt) || length(prompt) != 1) {
+        return(NULL)
+    }
+    bare <- sub("^.*::", "", datasets)
+    matched <- unique(bare[vapply(bare, function(nm) {
+        grepl(paste0("\\b", stringr::str_escape(nm), "\\b"), prompt, perl = TRUE)
+    }, logical(1))])
+    if (length(matched) != 1) {
+        return(NULL)
+    }
+    candidates <- datasets[bare == matched]
+    if (length(candidates) != 1) {
+        return(NULL)
+    }
+    candidates[[1]]
+}

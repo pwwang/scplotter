@@ -288,7 +288,6 @@
 #'
 #' @export
 #' @importFrom rlang sym syms parse_expr
-#' @importFrom SeuratObject Idents
 #' @importFrom dplyr %>% summarise mutate ungroup n
 #' @importFrom tidyr drop_na pivot_wider pivot_longer
 #' @importFrom plotthis BarPlot CircosPlot PieChart RingPlot TrendPlot AreaPlot SankeyPlot Heatmap RadarPlot SpiderPlot ViolinPlot BoxPlot
@@ -460,7 +459,7 @@ CellStatPlot.Seurat <- function(
     data <- object@meta.data
     if (is.null(ident)) {
         ident <- "Identity"
-        data[[ident]] <- Idents(object)
+        data[[ident]] <- SeuratObject::Idents(object)
     }
 
     CellStatPlot.data.frame(
