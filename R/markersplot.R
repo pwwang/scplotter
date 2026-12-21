@@ -146,6 +146,12 @@
 #'     \code{show_labels = TRUE}.
 #'   \item When \code{cutoff = NULL} and \code{show_labels = TRUE}, all cells
 #'     are labeled with their numeric values.
+#'   \item When several rows of \code{markers} share the same gene and
+#'     \code{each} group (for example, a marker reported for multiple clusters
+#'     that all share one \code{each} value), their p-values are combined with
+#'     Fisher's method (\code{\link[metap:sumlog]{metap::sumlog()}}, the same
+#'     default meta-analysis method used by \code{\link{CCCPlot}}) before
+#'     comparing to \code{cutoff}. Rows with a single p-value are used as is.
 #' }
 #'
 #' @param markers A data frame of differential expression results, typically
@@ -637,12 +643,35 @@ MarkersPlot <- function(
         genes <- levels(markers$gene)
         groups <- levels(markers[[each_1]])
         if (!is.null(cutoff) && startsWith(plot_type, "heatmap_")) {
+            # A gene may have duplicated rows in the same group (e.g., a marker
+            # shared by several clusters mapped to the same `each` value).
+            # Combine their p-values with Fisher's method (metap::sumlog), the
+            # same default meta-analysis method used by CCCPlot. A single
+            # p-value is passed through unchanged.
+            combine_p <- function(p) {
+                p <- p[!is.na(p)]
+                if (length(p) == 0) {
+                    return(1)
+                }
+                if (length(p) == 1) {
+                    return(p)
+                }
+                # metap::sumlog treats p = 0 as invalid; Fisher's method gives 0
+                if (any(p == 0)) {
+                    return(0)
+                }
+                if (!requireNamespace("metap", quietly = TRUE)) {
+                    stop("[MarkersPlot] The 'metap' package is required to combine duplicated p-values.")
+                }
+                metap::sumlog(p)$p
+            }
             sig_mat <- tidyr::pivot_wider(
                 markers,
                 id_cols = !!sym("gene"),
                 names_from = each_1,
                 values_from = !!rlang::sym(pcol),
-                values_fill = 1
+                values_fill = 1,
+                values_fn = combine_p
             )
             sig_mat <- as.data.frame(sig_mat)
             rownames(sig_mat) <- sig_mat$gene

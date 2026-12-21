@@ -394,6 +394,12 @@ numeric values and significance marks are displayed
 \code{show_labels = TRUE}.
 \item When \code{cutoff = NULL} and \code{show_labels = TRUE}, all cells
 are labeled with their numeric values.
+\item When several rows of \code{markers} share the same gene and
+\code{each} group (for example, a marker reported for multiple clusters
+that all share one \code{each} value), their p-values are combined with
+Fisher's method (\code{\link[metap:sumlog]{metap::sumlog()}}, the same
+default meta-analysis method used by \code{\link{CCCPlot}}) before
+comparing to \code{cutoff}. Rows with a single p-value are used as is.
 }
 }
 
