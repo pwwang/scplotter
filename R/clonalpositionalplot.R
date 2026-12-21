@@ -219,7 +219,6 @@
 #'   for the underlying computational methods
 #' @export
 #' @importFrom ggplot2 element_blank
-#' @importFrom scRepertoire percentAA positionalEntropy positionalProperty
 #' @importFrom plotthis BarPlot LinePlot Heatmap BoxPlot ViolinPlot
 #' @examples
 #' \donttest{
@@ -264,7 +263,7 @@ ClonalPositionalPlot <- function (
         if (!is.null(facet_by)) {
             stop("'facet_by' should not be specified for AA bar plot in ClonalPositionalPlot.")
         }
-        data <- percentAA(data, chain = chain, aa.length = aa_length, group.by = ".group",
+        data <- scRepertoire::percentAA(data, chain = chain, aa.length = aa_length, group.by = ".group",
             exportTable = TRUE)
         # v2.5.0 rewrote percentAA() on immApex and renamed its columns; map them back to
         # the variable/value/AA names the plotting code below was written against.
@@ -301,7 +300,7 @@ ClonalPositionalPlot <- function (
             stop("Only 'bar' and 'heatmap' plot types are supported for AA in ClonalPositionalPlot.")
         }
     } else if (method %in% c("shannon", "inv.simpson", "norm.entropy")) {
-        data <- positionalEntropy(data, chain = chain, aa.length = aa_length, group.by = ".group",
+        data <- scRepertoire::positionalEntropy(data, chain = chain, aa.length = aa_length, group.by = ".group",
             method = method, exportTable = TRUE)
         # v2.5.0 rewrote positionalEntropy() on immApex; it now returns
         # group/Position/entropy instead of the melted Var1/Var2/value columns.
@@ -367,13 +366,13 @@ ClonalPositionalPlot <- function (
         # v2.5.0 renamed two property sets ("Atchley" -> "atchleyFactors",
         # "Kidera" -> "kideraFactors"); the other names are unchanged. The return value is
         # still a ggplot whose `$data` carries the computed properties in both versions.
-        if ("export.table" %in% names(formals(positionalProperty))) {
+        if ("export.table" %in% names(formals(scRepertoire::positionalProperty))) {
             method <- switch(method,
                 Atchley = "atchleyFactors", Kidera = "kideraFactors", method
             )
         }
         # https://github.com/ncborcherding/scRepertoire/issues/420
-        data <- positionalProperty(data, chain = chain, aa.length = aa_length, group.by = ".group",
+        data <- scRepertoire::positionalProperty(data, chain = chain, aa.length = aa_length, group.by = ".group",
             method = method)$data %>%
             separate("group", into = all_groupings, sep = " // ") %>%
             rename(Position = "position") %>%
@@ -553,7 +552,6 @@ ClonalPositionalPlot <- function (
 #' @export
 #' @importFrom tidyr pivot_longer separate unite
 #' @importFrom dplyr %>% rename
-#' @importFrom scRepertoire percentKmer
 #' @importFrom plotthis BarPlot Heatmap
 #' @examples
 #' \donttest{
@@ -585,7 +583,7 @@ ClonalKmerPlot <- function (
     all_groupings <- unique(c(group_by, split_by))
     grouping_levels <- get_clonal_grouping_levels(data, all_groupings, order)
     data <- merge_clonal_groupings(data, all_groupings)
-    data <- percentKmer(data, chain = chain, cloneCall = clone_call, motif.length = k,
+    data <- scRepertoire::percentKmer(data, chain = chain, cloneCall = clone_call, motif.length = k,
         top.motifs = top, group.by = ".group", exportTable = TRUE)
     data <- as.data.frame(data)
     motifs <- colnames(data)

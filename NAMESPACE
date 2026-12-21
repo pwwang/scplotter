@@ -59,15 +59,6 @@ export(shared)
 export(top)
 export(uniq)
 import(R6)
-importFrom(SeuratObject,
-  "Idents<-",
-  DefaultAssay,
-  Embeddings,
-  GetAssayData,
-  Graphs,
-  Idents,
-  Reductions
-)
 importFrom(circlize,colorRamp2)
 importFrom(dplyr,
   "%>%",
@@ -176,21 +167,6 @@ importFrom(rlang,
   parse_expr,
   sym,
   syms
-)
-importFrom(scRepertoire,
-  clonalAbundance,
-  clonalDiversity,
-  clonalHomeostasis,
-  clonalLength,
-  clonalOverlap,
-  clonalProportion,
-  clonalQuant,
-  clonalScatter,
-  percentAA,
-  percentKmer,
-  positionalEntropy,
-  positionalProperty,
-  vizGenes
 )
 importFrom(stats,
   as.dist,

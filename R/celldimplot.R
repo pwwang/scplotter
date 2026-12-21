@@ -174,7 +174,6 @@
 #' }
 #'
 #' @export
-#' @importFrom SeuratObject Embeddings Graphs Reductions Idents
 #' @importFrom plotthis DimPlot
 #' @details
 #' See the following vignettes for examples with Giotto objects:
@@ -419,18 +418,18 @@ CellDimPlot.Seurat <- function(
 
     reduction <- reduction %||% default_dimreduc(object)
 
-    if (!reduction %in% Reductions(object)) {
+    if (!reduction %in% SeuratObject::Reductions(object)) {
         stop("The object does not have reduction:", reduction)
     }
 
     if (!is.null(graph)) {
-        if (!graph %in% Graphs(object)) {
+        if (!graph %in% SeuratObject::Graphs(object)) {
             stop("The object does not have graph:", graph)
         }
         graph <- object@graphs[[graph]]
     }
 
-    emb <- Embeddings(object, reduction = reduction)
+    emb <- SeuratObject::Embeddings(object, reduction = reduction)
     dots <- list(...)
     dims <- dots$dims %||% 1:2
     # Check if dims exist
@@ -442,11 +441,11 @@ CellDimPlot.Seurat <- function(
     data <- cbind(emb, object@meta.data[rownames(emb), setdiff(colnames(object@meta.data), colnames(emb)), drop = FALSE])
     if (is.null(group_by)) {
         group_by <- "Identity"
-        data[[group_by]] <- Idents(object)
+        data[[group_by]] <- SeuratObject::Idents(object)
     }
 
     if (!is.null(velocity)) {
-        velocity <- Embeddings(object, reduction = velocity)[, 1:2, drop = FALSE]
+        velocity <- SeuratObject::Embeddings(object, reduction = velocity)[, 1:2, drop = FALSE]
     }
 
     DimPlot(data, graph = graph, group_by = group_by, velocity = velocity, ...)
@@ -684,7 +683,6 @@ CellDimPlot.H5File <- function(
 #' }
 #'
 #' @export
-#' @importFrom SeuratObject Embeddings Reductions
 #' @importFrom plotthis VelocityPlot
 #' @details See:
 #' * <https://pwwang.github.io/scplotter/articles/Working_with_anndata_h5ad_files.html>
@@ -793,10 +791,10 @@ CellVelocityPlot.Seurat <- function(
         is.null(group_by) || is.null(ident) || identical(group_by, ident))
     group_by <- group_by %||% ident
 
-    if (!reduction %in% Reductions(object)) {
+    if (!reduction %in% SeuratObject::Reductions(object)) {
         stop("[CellVelocityPlot] The object does not have reduction:", reduction)
     }
-    if (!v_reduction %in% Reductions(object)) {
+    if (!v_reduction %in% SeuratObject::Reductions(object)) {
         stop("[CellVelocityPlot] The object does not have velocity reduction:", v_reduction)
     }
 
@@ -807,8 +805,8 @@ CellVelocityPlot.Seurat <- function(
     }
 
     VelocityPlot(
-        embedding = Embeddings(object, reduction = reduction)[, 1:2, drop = FALSE],
-        v_embedding = Embeddings(object, reduction = v_reduction)[, 1:2, drop = FALSE],
+        embedding = SeuratObject::Embeddings(object, reduction = reduction)[, 1:2, drop = FALSE],
+        v_embedding = SeuratObject::Embeddings(object, reduction = v_reduction)[, 1:2, drop = FALSE],
         group_by = group_by,
         ...
     )

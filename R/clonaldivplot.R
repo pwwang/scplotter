@@ -183,7 +183,6 @@ ClonalDiversity <- function(
 #'
 #' @export
 #' @importFrom tidyr separate
-#' @importFrom scRepertoire clonalDiversity
 #' @importFrom plotthis BarPlot BoxPlot ViolinPlot
 #' @examples
 #' set.seed(8525)
