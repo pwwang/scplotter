@@ -34,7 +34,12 @@ contain columns \code{"gene"} (or gene symbols as rownames),
 \code{"p_val"}, and \code{"avg_log2FC"}. For percentage-based plots
 (\code{volcano_pct}, \code{jitter_pct}, \code{heatmap_pct},
 \code{dot_pct}), columns \code{"pct.1"} and \code{"pct.2"} are also
-required.}
+required. When reading DE results from a CSV, the table has a
+\code{"gene"} column and duplicated \code{"p_val"} values. Read it
+with \code{read.csv(file, check.names = FALSE)} and do not set
+\code{row.names = 1}: \code{markers} needs unique gene identifiers,
+either in the \code{"gene"} column or as unique row names, and
+duplicate row names are an error.}
 
 \item{object}{A Seurat object. Required for expression-based plot types:
 \code{"heatmap"}, \code{"violin"}, \code{"box"}, \code{"bar"},
@@ -108,12 +113,16 @@ and significance marks are shown. Default: \code{FALSE}.}
 
 \item{sig_mark}{Character. The symbol or compound mark used to annotate
 statistically significant cells in \code{heatmap_log2fc} and
-\code{heatmap_pct} plots. Must be a valid ComplexHeatmap mark: single
-characters (\code{"-"}, \code{"|"}, \code{"+"}, \code{"/"},
-\code{"\\\\"}, \code{"x"}, \code{"o"}) or compound marks
-(\code{"[*]"}, \code{"<*>"}, \code{"(*)"}, \code{"{*}"}). Note that
-\code{"*"} conflicts with \code{show_labels = TRUE} because both use
-the label layer — use a compound mark instead. Default: \code{"*"}.}
+\code{heatmap_pct} plots. Must be a valid mark for
+\code{\link[plotthis:Heatmap]{plotthis::Heatmap()}}. Valid single
+characters are \code{"-"}, \code{"|"}, \code{"+"}, \code{"/"},
+\code{"\\\\"}, \code{"x"}, and \code{"o"}. Compound marks wrap one of
+those inner marks in \code{"[]"}, \code{"()"}, \code{"<>"}, or
+\code{"{}"}; for example \code{"{}"} or \code{"[x]"}. Do not use
+\code{"*"} as a mark: the Heatmap mark parser rejects it and the label
+layer uses it already; with \code{cutoff} and
+\code{show_labels = TRUE} the call fails validation. Default:
+\code{"*"} (drawn by the label layer when \code{show_labels = FALSE}).}
 
 \item{order_by}{A string of one or more comma-separated expressions used
 to order the markers (evaluated with
@@ -127,8 +136,9 @@ is numeric. For jitter plots, it is also passed to
 \code{\link[plotthis:JitterPlot]{plotthis::JitterPlot()}}. Default:
 \code{"desc(abs(avg_log2FC))"}.}
 
-\item{select}{How to select markers for display or labeling. See
-\strong{Marker selection and filtering} section for full details.
+\item{select}{How to select markers for display or labeling. Must be a
+numeric value or an atomic character vector (a list is not accepted).
+See \strong{Marker selection and filtering} section for full details.
 \itemize{
 \item Numeric: Top N markers per \code{each} group, or overall when
 \code{each} is \code{NULL} (default: \code{5} for volcano/jitter
@@ -326,7 +336,9 @@ the marker column. Values separated by a colon (e.g.,
 \section{Marker selection and filtering}{
 
 How \code{select} picks the markers depends on the plot type and the
-value provided:
+value provided. \code{select} must be a numeric value or an atomic
+character vector; a list (for example, a JSON array converted to an R
+list) is not accepted.
 \itemize{
 \item \strong{Numeric} — Select the top \code{N} markers (ordered by
 \code{order_by}) within each group defined by \code{each}, or overall
@@ -368,17 +380,26 @@ annotated in the heatmap:
 \itemize{
 \item When \code{cutoff} is set and \code{show_labels = FALSE}, cells
 with p-value (or adjusted p-value) below the cutoff are marked with
-\code{sig_mark} using ComplexHeatmap's mark system. Valid \code{sig_mark}
-values include \code{"-"}, \code{"|"}, \code{"+"}, \code{"/"},
-\code{"\\\\"}, \code{"x"}, \code{"o"}, and compound marks like
-\code{"[*]"}, \code{"<*>"}, \code{"(*)"}, \code{"{*}"}.
+\code{sig_mark} using the Heatmap mark system. Valid single
+characters are \code{"-"}, \code{"|"}, \code{"+"}, \code{"/"},
+\code{"\\\\"}, \code{"x"}, and \code{"o"}. A compound mark wraps one
+of those inner marks in \code{"[]"}, \code{"()"}, \code{"<>"}, or
+\code{"{}"}; for example \code{sig_mark = "{}"} or
+\code{sig_mark = "[x]"}. Do not use \code{"*"}: the Heatmap mark
+parser rejects it, and the label layer uses it already.
 \item When \code{cutoff} is set and \code{show_labels = TRUE}, both
 numeric values and significance marks are displayed
-(\code{cell_type = "label+mark"}). Note that \code{sig_mark = "*"}
-does not work with \code{show_labels = TRUE} — use compound marks
-instead.
+(\code{cell_type = "label+mark"}); use a valid mark, for example
+\code{sig_mark = "{}"}. \code{sig_mark = "*"} does not work with
+\code{show_labels = TRUE}.
 \item When \code{cutoff = NULL} and \code{show_labels = TRUE}, all cells
 are labeled with their numeric values.
+\item When several rows of \code{markers} share the same gene and
+\code{each} group (for example, a marker reported for multiple clusters
+that all share one \code{each} value), their p-values are combined with
+Fisher's method (\code{\link[metap:sumlog]{metap::sumlog()}}, the same
+default meta-analysis method used by \code{\link{CCCPlot}}) before
+comparing to \code{cutoff}. Rows with a single p-value are used as is.
 }
 }
 
@@ -423,6 +444,9 @@ MarkersPlot(allmarkers, object = pancreas_sub, plot_type = "heatmap",
 # Suppose we did a DE between G2M and G1 phases in each cluster and
 # stored the results in a new column "comparison"
 allmarkers$comparison <- "G1:G2M"
+# A working heatmap_log2fc call with cutoff and labels uses a valid mark
+MarkersPlot(allmarkers, plot_type = "heatmap_log2fc", each = "comparison",
+    cutoff = 0.05, show_labels = TRUE, sig_mark = "{}")
 MarkersPlot(allmarkers, object = pancreas_sub, plot_type = "heatmap",
    group_by = "comparison:Phase", each = "cluster:seurat_clusters",
    order_by = "desc(avg_log2FC)", select = 3, layer = "data")
@@ -448,6 +472,15 @@ MarkersPlot(allmarkers, object = pancreas_sub, plot_type = "box", select = 3,
 MarkersPlot(allmarkers, object = pancreas_sub, plot_type = "ridge", select = 2,
    group_by = "Phase", each = "cluster:seurat_clusters", layer = "data",
    ncol = 4)
+}
+\dontrun{
+# Reading markers from a CSV: the DE table has a `gene` column; do not
+# set row.names = 1 (the p_val column has duplicate values).
+de <- read.csv(
+  "differential-output/de.Excitatory_neuron@Spatial_AD_vs_Control.csv",
+  check.names = FALSE
+)
+MarkersPlot(de, plot_type = "volcano", cutoff = 0.05, nlabel = 10)
 }
 }
 \seealso{
