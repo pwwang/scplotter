@@ -106,7 +106,12 @@ MarkersPlot(
   Must contain columns `"gene"` (or gene symbols as rownames),
   `"p_val"`, and `"avg_log2FC"`. For percentage-based plots
   (`volcano_pct`, `jitter_pct`, `heatmap_pct`, `dot_pct`), columns
-  `"pct.1"` and `"pct.2"` are also required.
+  `"pct.1"` and `"pct.2"` are also required. When reading DE results
+  from a CSV, the table has a `"gene"` column and duplicated `"p_val"`
+  values. Read it with `read.csv(file, check.names = FALSE)` and do not
+  set `row.names = 1`: `markers` needs unique gene identifiers, either
+  in the `"gene"` column or as unique row names, and duplicate row names
+  are an error.
 
 - object:
 
@@ -194,11 +199,15 @@ MarkersPlot(
 
   Character. The symbol or compound mark used to annotate statistically
   significant cells in `heatmap_log2fc` and `heatmap_pct` plots. Must be
-  a valid ComplexHeatmap mark: single characters (`"-"`, `"|"`, `"+"`,
-  `"/"`, `"\\"`, `"x"`, `"o"`) or compound marks (`"[*]"`, `"<*>"`,
-  `"(*)"`, `"{*}"`). Note that `"*"` conflicts with `show_labels = TRUE`
-  because both use the label layer — use a compound mark instead.
-  Default: `"*"`.
+  a valid mark for
+  [`plotthis::Heatmap()`](https://pwwang.github.io/plotthis/reference/Heatmap.html).
+  Valid single characters are `"-"`, `"|"`, `"+"`, `"/"`, `"\\"`, `"x"`,
+  and `"o"`. Compound marks wrap one of those inner marks in `"[]"`,
+  `"()"`, `"<>"`, or `"{}"`; for example `"{}"` or `"[x]"`. Do not use
+  `"*"` as a mark: the Heatmap mark parser rejects it and the label
+  layer uses it already; with `cutoff` and `show_labels = TRUE` the call
+  fails validation. Default: `"*"` (drawn by the label layer when
+  `show_labels = FALSE`).
 
 - order_by:
 
@@ -216,8 +225,9 @@ MarkersPlot(
 
 - select:
 
-  How to select markers for display or labeling. See **Marker selection
-  and filtering** section for full details.
+  How to select markers for display or labeling. Must be a numeric value
+  or an atomic character vector (a list is not accepted). See **Marker
+  selection and filtering** section for full details.
 
   - Numeric: Top N markers per `each` group, or overall when `each` is
     `NULL` (default: `5` for volcano/jitter types and for expression
@@ -370,7 +380,9 @@ Seurat object's metadata.
 ## Marker selection and filtering
 
 How `select` picks the markers depends on the plot type and the value
-provided:
+provided. `select` must be a numeric value or an atomic character
+vector; a list (for example, a JSON array converted to an R list) is not
+accepted.
 
 - **Numeric** — Select the top `N` markers (ordered by `order_by`)
   within each group defined by `each`, or overall when `each` is `NULL`.
@@ -410,17 +422,28 @@ the heatmap:
 
 - When `cutoff` is set and `show_labels = FALSE`, cells with p-value (or
   adjusted p-value) below the cutoff are marked with `sig_mark` using
-  ComplexHeatmap's mark system. Valid `sig_mark` values include `"-"`,
-  `"|"`, `"+"`, `"/"`, `"\\"`, `"x"`, `"o"`, and compound marks like
-  `"[*]"`, `"<*>"`, `"(*)"`, `"{*}"`.
+  the Heatmap mark system. Valid single characters are `"-"`, `"|"`,
+  `"+"`, `"/"`, `"\\"`, `"x"`, and `"o"`. A compound mark wraps one of
+  those inner marks in `"[]"`, `"()"`, `"<>"`, or `"{}"`; for example
+  `sig_mark = "{}"` or `sig_mark = "[x]"`. Do not use `"*"`: the Heatmap
+  mark parser rejects it, and the label layer uses it already.
 
 - When `cutoff` is set and `show_labels = TRUE`, both numeric values and
-  significance marks are displayed (`cell_type = "label+mark"`). Note
-  that `sig_mark = "*"` does not work with `show_labels = TRUE` — use
-  compound marks instead.
+  significance marks are displayed (`cell_type = "label+mark"`); use a
+  valid mark, for example `sig_mark = "{}"`. `sig_mark = "*"` does not
+  work with `show_labels = TRUE`.
 
 - When `cutoff = NULL` and `show_labels = TRUE`, all cells are labeled
   with their numeric values.
+
+- When several rows of `markers` share the same gene and `each` group
+  (for example, a marker reported for multiple clusters that all share
+  one `each` value), their p-values are combined with Fisher's method
+  ([`metap::sumlog()`](https://rdrr.io/pkg/metap/man/sumlog.html), the
+  same default meta-analysis method used by
+  [`CCCPlot`](https://pwwang.github.io/scplotter/reference/CCCPlot.md))
+  before comparing to `cutoff`. Rows with a single p-value are used as
+  is.
 
 ## See also
 
@@ -506,6 +529,10 @@ MarkersPlot(allmarkers, object = pancreas_sub, plot_type = "heatmap",
 # Suppose we did a DE between G2M and G1 phases in each cluster and
 # stored the results in a new column "comparison"
 allmarkers$comparison <- "G1:G2M"
+# A working heatmap_log2fc call with cutoff and labels uses a valid mark
+MarkersPlot(allmarkers, plot_type = "heatmap_log2fc", each = "comparison",
+    cutoff = 0.05, show_labels = TRUE, sig_mark = "{}")
+
 MarkersPlot(allmarkers, object = pancreas_sub, plot_type = "heatmap",
    group_by = "comparison:Phase", each = "cluster:seurat_clusters",
    order_by = "desc(avg_log2FC)", select = 3, layer = "data")
@@ -684,4 +711,13 @@ MarkersPlot(allmarkers, object = pancreas_sub, plot_type = "ridge", select = 2,
 #> Picking joint bandwidth of 0.206
 
 # }
+if (FALSE) { # \dontrun{
+# Reading markers from a CSV: the DE table has a `gene` column; do not
+# set row.names = 1 (the p_val column has duplicate values).
+de <- read.csv(
+  "differential-output/de.Excitatory_neuron@Spatial_AD_vs_Control.csv",
+  check.names = FALSE
+)
+MarkersPlot(de, plot_type = "volcano", cutoff = 0.05, nlabel = 10)
+} # }
 ```

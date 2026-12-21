@@ -2,7 +2,7 @@
 
 ``` r
 library(scplotter)
-api_key_set <- !identical(Sys.getenv("OPENAI_API_KEY"), "")
+api_key_set <- !identical(Sys.getenv("OPENROUTER_API_KEY"), "")
 ```
 
 ## Introduction
@@ -22,12 +22,12 @@ provided by `tidyprompt`.
 
 ``` r
 # Set up LLM provider
-provider <- tidyprompt::llm_provider_openai(
-    parameters = list(model = "deepseek-v4-flash", stream =
-      getOption("tidyprompt.stream", TRUE)),
-    verbose = getOption("tidyprompt.verbose", TRUE),
-    url = "https://api.deepseek.com/chat/completions",
-    api_key = Sys.getenv("OPENAI_API_KEY")
+provider <- tidyprompt::llm_provider_openrouter(
+  parameters = list(model = "~deepseek/deepseek-v4-flash-latest", stream =
+    getOption("tidyprompt.stream", TRUE)),
+  verbose = getOption("tidyprompt.verbose", TRUE),
+  url = "https://openrouter.ai/api/v1/chat/completions",
+  api_key = Sys.getenv("OPENROUTER_API_KEY")
 )
 
 chat <- SCPlotterChat$new(provider = provider)
@@ -862,9 +862,6 @@ chat$ask("Generate a cell-cell communication plot for the cellphonedb_res data."
 #> Tool identified:  CCCPlot 
 #> 
 #> Data object identified:  scplotter::cellphonedb_res
-#> Warning in wrap$modify_fn(prompt_text, llm_provider): The 'skimr' package is
-#> required to skim dataframes. Skim summary of dataframes currently not shown in
-#> prompt
 #> Code ran:
 #> CCCPlot(cellphonedb_res)
 ```
@@ -878,9 +875,6 @@ chat$ask("Do a heatmap instead")
 #> Tool identified:  CCCPlot 
 #> 
 #> Data object identified:  scplotter::cellphonedb_res
-#> Warning in wrap$modify_fn(prompt_text, llm_provider): The 'skimr' package is
-#> required to skim dataframes. Skim summary of dataframes currently not shown in
-#> prompt
 #> Code ran:
 #> CCCPlot(cellphonedb_res, plot_type = "heatmap")
 ```
@@ -893,9 +887,6 @@ chat$ask("Add a proper title to the plot")
 #> Tool identified:  CCCPlot 
 #> 
 #> Data object identified:  scplotter::cellphonedb_res
-#> Warning in wrap$modify_fn(prompt_text, llm_provider): The 'skimr' package is
-#> required to skim dataframes. Skim summary of dataframes currently not shown in
-#> prompt
 #> Code ran:
 #> CCCPlot(cellphonedb_res, plot_type = "heatmap", title = "Cell-Cell Communication Heatmap")
 ```
@@ -929,7 +920,7 @@ chat <- SCPlotterChat$new(
     verbose = TRUE
 )
 chat$ask("Generate a cell-cell communication plot for the cellphonedb_res data.")
-#> --- Sending request to LLM provider (deepseek-v4-flash): ---
+#> --- Sending request to LLM provider (~deepseek/deepseek-v4-flash-latest): ---
 #> Objective: Select the most appropriate tool to handle the user's request while preserving conversational context. If the user refines or changes how the previous result should be visualized (e.g., asks for a different plot type), continue with the last plotting tool used unless they explicitly name a different tool.
 #> 
 #> Decision Process:
@@ -1751,7 +1742,7 @@ chat$ask("Generate a cell-cell communication plot for the cellphonedb_res data."
 #> --- Receiving response from LLM provider: ---
 #> CCCPlot
 #> Tool identified:  CCCPlot
-#> --- Sending request to LLM provider (deepseek-v4-flash): ---
+#> --- Sending request to LLM provider (~deepseek/deepseek-v4-flash-latest): ---
 #> Objective: Identify the data object to be used.
 #> 
 #> Decision Process:
@@ -1776,16 +1767,9 @@ chat$ask("Generate a cell-cell communication plot for the cellphonedb_res data."
 #> - scRepertoire::contig_list: A List of Eight Single-cell TCR Sequencing Runs.
 #> - scRepertoire::scRep_example: A Seurat Object of 500 Single T cells,
 #> --- Receiving response from LLM provider: ---
-#> cellphonedb_res
-#> --- Sending request to LLM provider (deepseek-v4-flash): ---
-#> The data object is not available. It is not in the list of available ones.
-#> --- Receiving response from LLM provider: ---
 #> scplotter::cellphonedb_res
 #> Data object identified:  scplotter::cellphonedb_res
-#> Warning in wrap$modify_fn(prompt_text, llm_provider): The 'skimr' package is
-#> required to skim dataframes. Skim summary of dataframes currently not shown in
-#> prompt
-#> --- Sending request to LLM provider (deepseek-v4-flash): ---
+#> --- Sending request to LLM provider (~deepseek/deepseek-v4-flash-latest): ---
 ```
 
     #> Objective: Generate the R code to run the specified tool using the specified data object based on the user's request and the provided tool information.
@@ -2398,7 +2382,15 @@ chat$ask("Generate a cell-cell communication plot for the cellphonedb_res data."
     #>       legend field for at least one cell.
     #>       - mark: A function to compute mark symbols when
     #>       cell_type = "mark" (or "label+mark").  Same dispatch
-    #>       contract as label.
+    #>       contract as label.  The returned mark string must be a
+    #>       supported mark type: the primitives -, |, +,
+    #>       /, \, x, o, (), <> and
+    #>       {}.  A primitive can be wrapped in [], (),
+    #>       <> or {} to add a border shape, and wrappers can be
+    #>       nested, for example "[x]", "(o)", "<+>" or
+    #>       "[(|)]".  "*" is not a valid mark type.  See the
+    #>       Supported mark types section of
+    #>       HeatmapAtomic for the full list of combinations.
     #>       - mark_color: Default mark colour (fallback).
     #>       - mark_size: Default mark stroke width (lwd) in pt (fallback).
     #>       - mark_name: Legend title for the mark colour scale.
@@ -2805,7 +2797,7 @@ chat$ask("Generate a cell-cell communication plot for the cellphonedb_res data."
     #>       - size_by: A character string naming a numeric column whose values
     #>       control dot size. When NULL (the default), the per-combination
     #>       observation count is computed automatically (via dplyr::summarise(n =
-    #>         n())) and used as the size variable. If fill_by is also present,
+    #>       n())) and used as the size variable. If fill_by is also present,
     #>       the first value of fill_by per combination is retained with a
     #>       warning. A single numeric value is also accepted and sets a constant dot
     #>       size (used by ScatterPlot).
@@ -3717,15 +3709,30 @@ chat$ask("Generate a cell-cell communication plot for the cellphonedb_res data."
     #> cellphonedb_res, data.frame.
     #> 
     #> Do not define these objects in your R code.
+    #> 
+    #> Summary of the dataframe 'cellphonedb_res':
+    #> variable, skim_type, n_missing, complete_rate, character.min, character.max, character.empty, character.n_unique, character.whitespace, numeric.mean, numeric.sd, numeric.p0, numeric.p25, numeric.p50, numeric.p75, numeric.p100, numeric.hist
+    #> cellphone_pvals, numeric, 0, 1, NA, NA, NA, NA, NA, 0.003995423, 0.009040935, 0.0000000, 0.0000000, 0.0000000, 0.0030000, 0.048000, ▇▁▁▁▁
+    #> ligand, character, 0, 1,  3,  8,  0, 26,  0, NA, NA, NA, NA, NA, NA, NA, NA
+    #> ligand_complex, character, 0, 1,  3,  8,  0, 26,  0, NA, NA, NA, NA, NA, NA, NA, NA
+    #> ligand_means, numeric, 0, 1, NA, NA, NA, NA, NA, 1.753513262, 1.194773419, 0.1695500, 0.7039041, 1.6345147, 2.7686540, 4.537684, ▇▅▂▃▁
+    #> ligand_props, numeric, 0, 1, NA, NA, NA, NA, NA, 0.664272825, 0.282540378, 0.1083333, 0.4418605, 0.7473684, 0.9224806, 1.000000, ▃▃▂▃▇
+    #> lr_means, numeric, 0, 1, NA, NA, NA, NA, NA, 1.258056195, 0.538381177, 0.2218158, 0.8691995, 1.1694477, 1.6696295, 2.575263, ▅▇▆▅▂
+    #> receptor, character, 0, 1,  3,  9,  0, 16,  0, NA, NA, NA, NA, NA, NA, NA, NA
+    #> receptor_complex, character, 0, 1,  3, 10,  0, 16,  0, NA, NA, NA, NA, NA, NA, NA, NA
+    #> receptor_means, numeric, 0, 1, NA, NA, NA, NA, NA, 0.762599119, 0.618697382, 0.1256250, 0.3736708, 0.5961250, 0.9173579, 4.122105, ▇▂▁▁▁
+    #> receptor_props, numeric, 0, 1, NA, NA, NA, NA, NA, 0.432848575, 0.241723874, 0.1000000, 0.2500000, 0.3703704, 0.5581395, 1.000000, ▇▇▃▂▃
+    #> source, character, 0, 1,  5, 28,  0, 10,  0, NA, NA, NA, NA, NA, NA, NA, NA
+    #> target, character, 0, 1,  5, 28,  0, 10,  0, NA, NA, NA, NA, NA, NA, NA, NA
 
     #> --- Receiving response from LLM provider: ---
 
     #> ```r
-    #> CCCPlot(data = cellphonedb_res)
+    #> CCCPlot(cellphonedb_res, plot_type = "dot", magnitude = "lr_means", specificity = "cellphone_pvals")
     #> ```
 
     #> Code ran:
-    #> CCCPlot(data = cellphonedb_res)
+    #> CCCPlot(cellphonedb_res, plot_type = "dot", magnitude = "lr_means", specificity = "cellphone_pvals")
 
 ![](Visualizing_data_with_LLMs_files/figure-html/unnamed-chunk-10-1.png)
 
@@ -3738,7 +3745,7 @@ chat <- SCPlotterChat$new(
     verbose = FALSE
 )
 chat$ask("Generate a cell-cell communication plot for the cellphonedb_res data.", verbose = TRUE)
-#> --- Sending request to LLM provider (deepseek-v4-flash): ---
+#> --- Sending request to LLM provider (~deepseek/deepseek-v4-flash-latest): ---
 #> Objective: Select the most appropriate tool to handle the user's request while preserving conversational context. If the user refines or changes how the previous result should be visualized (e.g., asks for a different plot type), continue with the last plotting tool used unless they explicitly name a different tool.
 #> 
 #> Decision Process:
@@ -4560,7 +4567,7 @@ chat$ask("Generate a cell-cell communication plot for the cellphonedb_res data."
 #> --- Receiving response from LLM provider: ---
 #> CCCPlot
 #> Tool identified:  CCCPlot
-#> --- Sending request to LLM provider (deepseek-v4-flash): ---
+#> --- Sending request to LLM provider (~deepseek/deepseek-v4-flash-latest): ---
 #> Objective: Identify the data object to be used.
 #> 
 #> Decision Process:
@@ -4587,10 +4594,7 @@ chat$ask("Generate a cell-cell communication plot for the cellphonedb_res data."
 #> --- Receiving response from LLM provider: ---
 #> scplotter::cellphonedb_res
 #> Data object identified:  scplotter::cellphonedb_res
-#> Warning in wrap$modify_fn(prompt_text, llm_provider): The 'skimr' package is
-#> required to skim dataframes. Skim summary of dataframes currently not shown in
-#> prompt
-#> --- Sending request to LLM provider (deepseek-v4-flash): ---
+#> --- Sending request to LLM provider (~deepseek/deepseek-v4-flash-latest): ---
 ```
 
     #> Objective: Generate the R code to run the specified tool using the specified data object based on the user's request and the provided tool information.
@@ -5203,7 +5207,15 @@ chat$ask("Generate a cell-cell communication plot for the cellphonedb_res data."
     #>       legend field for at least one cell.
     #>       - mark: A function to compute mark symbols when
     #>       cell_type = "mark" (or "label+mark").  Same dispatch
-    #>       contract as label.
+    #>       contract as label.  The returned mark string must be a
+    #>       supported mark type: the primitives -, |, +,
+    #>       /, \, x, o, (), <> and
+    #>       {}.  A primitive can be wrapped in [], (),
+    #>       <> or {} to add a border shape, and wrappers can be
+    #>       nested, for example "[x]", "(o)", "<+>" or
+    #>       "[(|)]".  "*" is not a valid mark type.  See the
+    #>       Supported mark types section of
+    #>       HeatmapAtomic for the full list of combinations.
     #>       - mark_color: Default mark colour (fallback).
     #>       - mark_size: Default mark stroke width (lwd) in pt (fallback).
     #>       - mark_name: Legend title for the mark colour scale.
@@ -5610,7 +5622,7 @@ chat$ask("Generate a cell-cell communication plot for the cellphonedb_res data."
     #>       - size_by: A character string naming a numeric column whose values
     #>       control dot size. When NULL (the default), the per-combination
     #>       observation count is computed automatically (via dplyr::summarise(n =
-    #>         n())) and used as the size variable. If fill_by is also present,
+    #>       n())) and used as the size variable. If fill_by is also present,
     #>       the first value of fill_by per combination is retained with a
     #>       warning. A single numeric value is also accepted and sets a constant dot
     #>       size (used by ScatterPlot).
@@ -6522,14 +6534,29 @@ chat$ask("Generate a cell-cell communication plot for the cellphonedb_res data."
     #> cellphonedb_res, data.frame.
     #> 
     #> Do not define these objects in your R code.
+    #> 
+    #> Summary of the dataframe 'cellphonedb_res':
+    #> variable, skim_type, n_missing, complete_rate, character.min, character.max, character.empty, character.n_unique, character.whitespace, numeric.mean, numeric.sd, numeric.p0, numeric.p25, numeric.p50, numeric.p75, numeric.p100, numeric.hist
+    #> cellphone_pvals, numeric, 0, 1, NA, NA, NA, NA, NA, 0.003995423, 0.009040935, 0.0000000, 0.0000000, 0.0000000, 0.0030000, 0.048000, ▇▁▁▁▁
+    #> ligand, character, 0, 1,  3,  8,  0, 26,  0, NA, NA, NA, NA, NA, NA, NA, NA
+    #> ligand_complex, character, 0, 1,  3,  8,  0, 26,  0, NA, NA, NA, NA, NA, NA, NA, NA
+    #> ligand_means, numeric, 0, 1, NA, NA, NA, NA, NA, 1.753513262, 1.194773419, 0.1695500, 0.7039041, 1.6345147, 2.7686540, 4.537684, ▇▅▂▃▁
+    #> ligand_props, numeric, 0, 1, NA, NA, NA, NA, NA, 0.664272825, 0.282540378, 0.1083333, 0.4418605, 0.7473684, 0.9224806, 1.000000, ▃▃▂▃▇
+    #> lr_means, numeric, 0, 1, NA, NA, NA, NA, NA, 1.258056195, 0.538381177, 0.2218158, 0.8691995, 1.1694477, 1.6696295, 2.575263, ▅▇▆▅▂
+    #> receptor, character, 0, 1,  3,  9,  0, 16,  0, NA, NA, NA, NA, NA, NA, NA, NA
+    #> receptor_complex, character, 0, 1,  3, 10,  0, 16,  0, NA, NA, NA, NA, NA, NA, NA, NA
+    #> receptor_means, numeric, 0, 1, NA, NA, NA, NA, NA, 0.762599119, 0.618697382, 0.1256250, 0.3736708, 0.5961250, 0.9173579, 4.122105, ▇▂▁▁▁
+    #> receptor_props, numeric, 0, 1, NA, NA, NA, NA, NA, 0.432848575, 0.241723874, 0.1000000, 0.2500000, 0.3703704, 0.5581395, 1.000000, ▇▇▃▂▃
+    #> source, character, 0, 1,  5, 28,  0, 10,  0, NA, NA, NA, NA, NA, NA, NA, NA
+    #> target, character, 0, 1,  5, 28,  0, 10,  0, NA, NA, NA, NA, NA, NA, NA, NA
 
     #> --- Receiving response from LLM provider: ---
 
     #> ```r
-    #> CCCPlot(cellphonedb_res)
+    #> CCCPlot(cellphonedb_res, plot_type = "dot", magnitude = "lr_means", specificity = "cellphone_pvals")
     #> ```
 
     #> Code ran:
-    #> CCCPlot(cellphonedb_res)
+    #> CCCPlot(cellphonedb_res, plot_type = "dot", magnitude = "lr_means", specificity = "cellphone_pvals")
 
 ![](Visualizing_data_with_LLMs_files/figure-html/unnamed-chunk-11-1.png)

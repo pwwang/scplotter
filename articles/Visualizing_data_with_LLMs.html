@@ -93,7 +93,7 @@
     
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/pwwang/scplotter" class="external-link">scplotter</a></span><span class="op">)</span></span>
-<span><span class="va">api_key_set</span> <span class="op">&lt;-</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"OPENAI_API_KEY"</span><span class="op">)</span>, <span class="st">""</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">api_key_set</span> <span class="op">&lt;-</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"OPENROUTER_API_KEY"</span><span class="op">)</span>, <span class="st">""</span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
 <h2 id="introduction">Introduction<a class="anchor" aria-label="anchor" href="#introduction"></a>
 </h2>
@@ -111,12 +111,12 @@ preferred LLM provider using one of the <a href="https://tjarkvandemerwe.github.
 provided by <code>tidyprompt</code>.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Set up LLM provider</span></span>
-<span><span class="va">provider</span> <span class="op">&lt;-</span> <span class="fu">tidyprompt</span><span class="fu">::</span><span class="fu"><a href="https://kennispunttwente.github.io/tidyprompt/reference/llm_provider_openai.html" class="external-link">llm_provider_openai</a></span><span class="op">(</span></span>
-<span>    parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>model <span class="op">=</span> <span class="st">"deepseek-v4-flash"</span>, stream <span class="op">=</span></span>
-<span>      <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"tidyprompt.stream"</span>, <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>    verbose <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"tidyprompt.verbose"</span>, <span class="cn">TRUE</span><span class="op">)</span>,</span>
-<span>    url <span class="op">=</span> <span class="st">"https://api.deepseek.com/chat/completions"</span>,</span>
-<span>    api_key <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"OPENAI_API_KEY"</span><span class="op">)</span></span>
+<span><span class="va">provider</span> <span class="op">&lt;-</span> <span class="fu">tidyprompt</span><span class="fu">::</span><span class="fu"><a href="https://kennispunttwente.github.io/tidyprompt/reference/llm_provider_openrouter.html" class="external-link">llm_provider_openrouter</a></span><span class="op">(</span></span>
+<span>  parameters <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>model <span class="op">=</span> <span class="st">"~deepseek/deepseek-v4-flash-latest"</span>, stream <span class="op">=</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"tidyprompt.stream"</span>, <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  verbose <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"tidyprompt.verbose"</span>, <span class="cn">TRUE</span><span class="op">)</span>,</span>
+<span>  url <span class="op">=</span> <span class="st">"https://openrouter.ai/api/v1/chat/completions"</span>,</span>
+<span>  api_key <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"OPENROUTER_API_KEY"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">chat</span> <span class="op">&lt;-</span> <span class="va"><a href="../reference/SCPlotterChat.html">SCPlotterChat</a></span><span class="op">$</span><span class="fu">new</span><span class="op">(</span>provider <span class="op">=</span> <span class="va">provider</span><span class="op">)</span></span></code></pre></div>
@@ -945,9 +945,6 @@ for visualization.</p>
 <span><span class="co">#&gt; Tool identified:  CCCPlot </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Data object identified:  scplotter::cellphonedb_res</span></span>
-<span><span class="co">#&gt; Warning in wrap$modify_fn(prompt_text, llm_provider): The 'skimr' package is</span></span>
-<span><span class="co">#&gt; required to skim dataframes. Skim summary of dataframes currently not shown in</span></span>
-<span><span class="co">#&gt; prompt</span></span>
 <span><span class="co">#&gt; Code ran:</span></span>
 <span><span class="co">#&gt; CCCPlot(cellphonedb_res)</span></span></code></pre></div>
 <p><img src="Visualizing_data_with_LLMs_files/figure-html/unnamed-chunk-6-1.png" class="r-plt" alt="" width="672"></p>
@@ -958,9 +955,6 @@ for visualization.</p>
 <span><span class="co">#&gt; Tool identified:  CCCPlot </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Data object identified:  scplotter::cellphonedb_res</span></span>
-<span><span class="co">#&gt; Warning in wrap$modify_fn(prompt_text, llm_provider): The 'skimr' package is</span></span>
-<span><span class="co">#&gt; required to skim dataframes. Skim summary of dataframes currently not shown in</span></span>
-<span><span class="co">#&gt; prompt</span></span>
 <span><span class="co">#&gt; Code ran:</span></span>
 <span><span class="co">#&gt; CCCPlot(cellphonedb_res, plot_type = "heatmap")</span></span></code></pre></div>
 <p><img src="Visualizing_data_with_LLMs_files/figure-html/unnamed-chunk-7-1.png" class="r-plt" alt="" width="672"></p>
@@ -970,9 +964,6 @@ for visualization.</p>
 <span><span class="co">#&gt; Tool identified:  CCCPlot </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Data object identified:  scplotter::cellphonedb_res</span></span>
-<span><span class="co">#&gt; Warning in wrap$modify_fn(prompt_text, llm_provider): The 'skimr' package is</span></span>
-<span><span class="co">#&gt; required to skim dataframes. Skim summary of dataframes currently not shown in</span></span>
-<span><span class="co">#&gt; prompt</span></span>
 <span><span class="co">#&gt; Code ran:</span></span>
 <span><span class="co">#&gt; CCCPlot(cellphonedb_res, plot_type = "heatmap", title = "Cell-Cell Communication Heatmap")</span></span></code></pre></div>
 <p><img src="Visualizing_data_with_LLMs_files/figure-html/unnamed-chunk-8-1.png" class="r-plt" alt="" width="672"></p>
@@ -1002,7 +993,7 @@ print the prompt and the response from the LLM.</p>
 <span>    verbose <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">chat</span><span class="op">$</span><span class="fu">ask</span><span class="op">(</span><span class="st">"Generate a cell-cell communication plot for the cellphonedb_res data."</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">--- Sending request to LLM provider (deepseek-v4-flash): ---</span></span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">--- Sending request to LLM provider (~deepseek/deepseek-v4-flash-latest): ---</span></span></span>
 <span><span class="co">#&gt; Objective: Select the most appropriate tool to handle the user's request while preserving conversational context. If the user refines or changes how the previous result should be visualized (e.g., asks for a different plot type), continue with the last plotting tool used unless they explicitly name a different tool.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Decision Process:</span></span>
@@ -1824,7 +1815,7 @@ print the prompt and the response from the LLM.</p>
 <span><span class="co">#&gt; <span style="font-weight: bold;">--- Receiving response from LLM provider: ---</span></span></span>
 <span><span class="co">#&gt; CCCPlot</span></span>
 <span><span class="co">#&gt; Tool identified:  CCCPlot</span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">--- Sending request to LLM provider (deepseek-v4-flash): ---</span></span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">--- Sending request to LLM provider (~deepseek/deepseek-v4-flash-latest): ---</span></span></span>
 <span><span class="co">#&gt; Objective: Identify the data object to be used.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Decision Process:</span></span>
@@ -1849,16 +1840,9 @@ print the prompt and the response from the LLM.</p>
 <span><span class="co">#&gt; - scRepertoire::contig_list: A List of Eight Single-cell TCR Sequencing Runs.</span></span>
 <span><span class="co">#&gt; - scRepertoire::scRep_example: A Seurat Object of 500 Single T cells,</span></span>
 <span><span class="co">#&gt; <span style="font-weight: bold;">--- Receiving response from LLM provider: ---</span></span></span>
-<span><span class="co">#&gt; cellphonedb_res</span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">--- Sending request to LLM provider (deepseek-v4-flash): ---</span></span></span>
-<span><span class="co">#&gt; The data object is not available. It is not in the list of available ones.</span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">--- Receiving response from LLM provider: ---</span></span></span>
 <span><span class="co">#&gt; scplotter::cellphonedb_res</span></span>
 <span><span class="co">#&gt; Data object identified:  scplotter::cellphonedb_res</span></span>
-<span><span class="co">#&gt; Warning in wrap$modify_fn(prompt_text, llm_provider): The 'skimr' package is</span></span>
-<span><span class="co">#&gt; required to skim dataframes. Skim summary of dataframes currently not shown in</span></span>
-<span><span class="co">#&gt; prompt</span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">--- Sending request to LLM provider (deepseek-v4-flash): ---</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="font-weight: bold;">--- Sending request to LLM provider (~deepseek/deepseek-v4-flash-latest): ---</span></span></span></code></pre></div>
 <pre><code><span><span class="co">#&gt; Objective: Generate the R code to run the specified tool using the specified data object based on the user's request and the provided tool information.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Decision Process:</span></span>
@@ -2469,7 +2453,15 @@ print the prompt and the response from the LLM.</p>
 <span><span class="co">#&gt;       legend field for at least one cell.</span></span>
 <span><span class="co">#&gt;       - mark: A function to compute mark symbols when</span></span>
 <span><span class="co">#&gt;       cell_type = "mark" (or "label+mark").  Same dispatch</span></span>
-<span><span class="co">#&gt;       contract as label.</span></span>
+<span><span class="co">#&gt;       contract as label.  The returned mark string must be a</span></span>
+<span><span class="co">#&gt;       supported mark type: the primitives -, |, +,</span></span>
+<span><span class="co">#&gt;       /, \, x, o, (), &lt;&gt; and</span></span>
+<span><span class="co">#&gt;       {}.  A primitive can be wrapped in [], (),</span></span>
+<span><span class="co">#&gt;       &lt;&gt; or {} to add a border shape, and wrappers can be</span></span>
+<span><span class="co">#&gt;       nested, for example "[x]", "(o)", "&lt;+&gt;" or</span></span>
+<span><span class="co">#&gt;       "[(|)]".  "*" is not a valid mark type.  See the</span></span>
+<span><span class="co">#&gt;       Supported mark types section of</span></span>
+<span><span class="co">#&gt;       HeatmapAtomic for the full list of combinations.</span></span>
 <span><span class="co">#&gt;       - mark_color: Default mark colour (fallback).</span></span>
 <span><span class="co">#&gt;       - mark_size: Default mark stroke width (lwd) in pt (fallback).</span></span>
 <span><span class="co">#&gt;       - mark_name: Legend title for the mark colour scale.</span></span>
@@ -2876,7 +2868,7 @@ print the prompt and the response from the LLM.</p>
 <span><span class="co">#&gt;       - size_by: A character string naming a numeric column whose values</span></span>
 <span><span class="co">#&gt;       control dot size. When NULL (the default), the per-combination</span></span>
 <span><span class="co">#&gt;       observation count is computed automatically (via dplyr::summarise(n =</span></span>
-<span><span class="co">#&gt;         n())) and used as the size variable. If fill_by is also present,</span></span>
+<span><span class="co">#&gt;       n())) and used as the size variable. If fill_by is also present,</span></span>
 <span><span class="co">#&gt;       the first value of fill_by per combination is retained with a</span></span>
 <span><span class="co">#&gt;       warning. A single numeric value is also accepted and sets a constant dot</span></span>
 <span><span class="co">#&gt;       size (used by ScatterPlot).</span></span>
@@ -3787,13 +3779,28 @@ print the prompt and the response from the LLM.</p>
 <span><span class="co">#&gt; Object_name, Type</span></span>
 <span><span class="co">#&gt; cellphonedb_res, data.frame.</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Do not define these objects in your R code.</span></span></code></pre>
+<span><span class="co">#&gt; Do not define these objects in your R code.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Summary of the dataframe 'cellphonedb_res':</span></span>
+<span><span class="co">#&gt; variable, skim_type, n_missing, complete_rate, character.min, character.max, character.empty, character.n_unique, character.whitespace, numeric.mean, numeric.sd, numeric.p0, numeric.p25, numeric.p50, numeric.p75, numeric.p100, numeric.hist</span></span>
+<span><span class="co">#&gt; cellphone_pvals, numeric, 0, 1, NA, NA, NA, NA, NA, 0.003995423, 0.009040935, 0.0000000, 0.0000000, 0.0000000, 0.0030000, 0.048000, ▇▁▁▁▁</span></span>
+<span><span class="co">#&gt; ligand, character, 0, 1,  3,  8,  0, 26,  0, NA, NA, NA, NA, NA, NA, NA, NA</span></span>
+<span><span class="co">#&gt; ligand_complex, character, 0, 1,  3,  8,  0, 26,  0, NA, NA, NA, NA, NA, NA, NA, NA</span></span>
+<span><span class="co">#&gt; ligand_means, numeric, 0, 1, NA, NA, NA, NA, NA, 1.753513262, 1.194773419, 0.1695500, 0.7039041, 1.6345147, 2.7686540, 4.537684, ▇▅▂▃▁</span></span>
+<span><span class="co">#&gt; ligand_props, numeric, 0, 1, NA, NA, NA, NA, NA, 0.664272825, 0.282540378, 0.1083333, 0.4418605, 0.7473684, 0.9224806, 1.000000, ▃▃▂▃▇</span></span>
+<span><span class="co">#&gt; lr_means, numeric, 0, 1, NA, NA, NA, NA, NA, 1.258056195, 0.538381177, 0.2218158, 0.8691995, 1.1694477, 1.6696295, 2.575263, ▅▇▆▅▂</span></span>
+<span><span class="co">#&gt; receptor, character, 0, 1,  3,  9,  0, 16,  0, NA, NA, NA, NA, NA, NA, NA, NA</span></span>
+<span><span class="co">#&gt; receptor_complex, character, 0, 1,  3, 10,  0, 16,  0, NA, NA, NA, NA, NA, NA, NA, NA</span></span>
+<span><span class="co">#&gt; receptor_means, numeric, 0, 1, NA, NA, NA, NA, NA, 0.762599119, 0.618697382, 0.1256250, 0.3736708, 0.5961250, 0.9173579, 4.122105, ▇▂▁▁▁</span></span>
+<span><span class="co">#&gt; receptor_props, numeric, 0, 1, NA, NA, NA, NA, NA, 0.432848575, 0.241723874, 0.1000000, 0.2500000, 0.3703704, 0.5581395, 1.000000, ▇▇▃▂▃</span></span>
+<span><span class="co">#&gt; source, character, 0, 1,  5, 28,  0, 10,  0, NA, NA, NA, NA, NA, NA, NA, NA</span></span>
+<span><span class="co">#&gt; target, character, 0, 1,  5, 28,  0, 10,  0, NA, NA, NA, NA, NA, NA, NA, NA</span></span></code></pre>
 <pre><code><span><span class="co">#&gt; <span style="font-weight: bold;">--- Receiving response from LLM provider: ---</span></span></span></code></pre>
 <pre><code><span><span class="co">#&gt; ```r</span></span>
-<span><span class="co">#&gt; CCCPlot(data = cellphonedb_res)</span></span>
+<span><span class="co">#&gt; CCCPlot(cellphonedb_res, plot_type = "dot", magnitude = "lr_means", specificity = "cellphone_pvals")</span></span>
 <span><span class="co">#&gt; ```</span></span></code></pre>
 <pre><code><span><span class="co">#&gt; Code ran:</span></span>
-<span><span class="co">#&gt; CCCPlot(data = cellphonedb_res)</span></span></code></pre>
+<span><span class="co">#&gt; CCCPlot(cellphonedb_res, plot_type = "dot", magnitude = "lr_means", specificity = "cellphone_pvals")</span></span></code></pre>
 <p><img src="Visualizing_data_with_LLMs_files/figure-html/unnamed-chunk-10-1.png" class="r-plt" alt="" width="672"></p>
 <p>To only debug a single conversation, you can set <code>verbose</code>
 to <code>TRUE</code> in the <code>ask()</code> method.</p>
@@ -3803,7 +3810,7 @@ to <code>TRUE</code> in the <code>ask()</code> method.</p>
 <span>    verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span>
 <span><span class="va">chat</span><span class="op">$</span><span class="fu">ask</span><span class="op">(</span><span class="st">"Generate a cell-cell communication plot for the cellphonedb_res data."</span>, verbose <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">--- Sending request to LLM provider (deepseek-v4-flash): ---</span></span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">--- Sending request to LLM provider (~deepseek/deepseek-v4-flash-latest): ---</span></span></span>
 <span><span class="co">#&gt; Objective: Select the most appropriate tool to handle the user's request while preserving conversational context. If the user refines or changes how the previous result should be visualized (e.g., asks for a different plot type), continue with the last plotting tool used unless they explicitly name a different tool.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Decision Process:</span></span>
@@ -4625,7 +4632,7 @@ to <code>TRUE</code> in the <code>ask()</code> method.</p>
 <span><span class="co">#&gt; <span style="font-weight: bold;">--- Receiving response from LLM provider: ---</span></span></span>
 <span><span class="co">#&gt; CCCPlot</span></span>
 <span><span class="co">#&gt; Tool identified:  CCCPlot</span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">--- Sending request to LLM provider (deepseek-v4-flash): ---</span></span></span>
+<span><span class="co">#&gt; <span style="font-weight: bold;">--- Sending request to LLM provider (~deepseek/deepseek-v4-flash-latest): ---</span></span></span>
 <span><span class="co">#&gt; Objective: Identify the data object to be used.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Decision Process:</span></span>
@@ -4652,10 +4659,7 @@ to <code>TRUE</code> in the <code>ask()</code> method.</p>
 <span><span class="co">#&gt; <span style="font-weight: bold;">--- Receiving response from LLM provider: ---</span></span></span>
 <span><span class="co">#&gt; scplotter::cellphonedb_res</span></span>
 <span><span class="co">#&gt; Data object identified:  scplotter::cellphonedb_res</span></span>
-<span><span class="co">#&gt; Warning in wrap$modify_fn(prompt_text, llm_provider): The 'skimr' package is</span></span>
-<span><span class="co">#&gt; required to skim dataframes. Skim summary of dataframes currently not shown in</span></span>
-<span><span class="co">#&gt; prompt</span></span>
-<span><span class="co">#&gt; <span style="font-weight: bold;">--- Sending request to LLM provider (deepseek-v4-flash): ---</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="font-weight: bold;">--- Sending request to LLM provider (~deepseek/deepseek-v4-flash-latest): ---</span></span></span></code></pre></div>
 <pre><code><span><span class="co">#&gt; Objective: Generate the R code to run the specified tool using the specified data object based on the user's request and the provided tool information.</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Decision Process:</span></span>
@@ -5266,7 +5270,15 @@ to <code>TRUE</code> in the <code>ask()</code> method.</p>
 <span><span class="co">#&gt;       legend field for at least one cell.</span></span>
 <span><span class="co">#&gt;       - mark: A function to compute mark symbols when</span></span>
 <span><span class="co">#&gt;       cell_type = "mark" (or "label+mark").  Same dispatch</span></span>
-<span><span class="co">#&gt;       contract as label.</span></span>
+<span><span class="co">#&gt;       contract as label.  The returned mark string must be a</span></span>
+<span><span class="co">#&gt;       supported mark type: the primitives -, |, +,</span></span>
+<span><span class="co">#&gt;       /, \, x, o, (), &lt;&gt; and</span></span>
+<span><span class="co">#&gt;       {}.  A primitive can be wrapped in [], (),</span></span>
+<span><span class="co">#&gt;       &lt;&gt; or {} to add a border shape, and wrappers can be</span></span>
+<span><span class="co">#&gt;       nested, for example "[x]", "(o)", "&lt;+&gt;" or</span></span>
+<span><span class="co">#&gt;       "[(|)]".  "*" is not a valid mark type.  See the</span></span>
+<span><span class="co">#&gt;       Supported mark types section of</span></span>
+<span><span class="co">#&gt;       HeatmapAtomic for the full list of combinations.</span></span>
 <span><span class="co">#&gt;       - mark_color: Default mark colour (fallback).</span></span>
 <span><span class="co">#&gt;       - mark_size: Default mark stroke width (lwd) in pt (fallback).</span></span>
 <span><span class="co">#&gt;       - mark_name: Legend title for the mark colour scale.</span></span>
@@ -5673,7 +5685,7 @@ to <code>TRUE</code> in the <code>ask()</code> method.</p>
 <span><span class="co">#&gt;       - size_by: A character string naming a numeric column whose values</span></span>
 <span><span class="co">#&gt;       control dot size. When NULL (the default), the per-combination</span></span>
 <span><span class="co">#&gt;       observation count is computed automatically (via dplyr::summarise(n =</span></span>
-<span><span class="co">#&gt;         n())) and used as the size variable. If fill_by is also present,</span></span>
+<span><span class="co">#&gt;       n())) and used as the size variable. If fill_by is also present,</span></span>
 <span><span class="co">#&gt;       the first value of fill_by per combination is retained with a</span></span>
 <span><span class="co">#&gt;       warning. A single numeric value is also accepted and sets a constant dot</span></span>
 <span><span class="co">#&gt;       size (used by ScatterPlot).</span></span>
@@ -6584,13 +6596,28 @@ to <code>TRUE</code> in the <code>ask()</code> method.</p>
 <span><span class="co">#&gt; Object_name, Type</span></span>
 <span><span class="co">#&gt; cellphonedb_res, data.frame.</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Do not define these objects in your R code.</span></span></code></pre>
+<span><span class="co">#&gt; Do not define these objects in your R code.</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Summary of the dataframe 'cellphonedb_res':</span></span>
+<span><span class="co">#&gt; variable, skim_type, n_missing, complete_rate, character.min, character.max, character.empty, character.n_unique, character.whitespace, numeric.mean, numeric.sd, numeric.p0, numeric.p25, numeric.p50, numeric.p75, numeric.p100, numeric.hist</span></span>
+<span><span class="co">#&gt; cellphone_pvals, numeric, 0, 1, NA, NA, NA, NA, NA, 0.003995423, 0.009040935, 0.0000000, 0.0000000, 0.0000000, 0.0030000, 0.048000, ▇▁▁▁▁</span></span>
+<span><span class="co">#&gt; ligand, character, 0, 1,  3,  8,  0, 26,  0, NA, NA, NA, NA, NA, NA, NA, NA</span></span>
+<span><span class="co">#&gt; ligand_complex, character, 0, 1,  3,  8,  0, 26,  0, NA, NA, NA, NA, NA, NA, NA, NA</span></span>
+<span><span class="co">#&gt; ligand_means, numeric, 0, 1, NA, NA, NA, NA, NA, 1.753513262, 1.194773419, 0.1695500, 0.7039041, 1.6345147, 2.7686540, 4.537684, ▇▅▂▃▁</span></span>
+<span><span class="co">#&gt; ligand_props, numeric, 0, 1, NA, NA, NA, NA, NA, 0.664272825, 0.282540378, 0.1083333, 0.4418605, 0.7473684, 0.9224806, 1.000000, ▃▃▂▃▇</span></span>
+<span><span class="co">#&gt; lr_means, numeric, 0, 1, NA, NA, NA, NA, NA, 1.258056195, 0.538381177, 0.2218158, 0.8691995, 1.1694477, 1.6696295, 2.575263, ▅▇▆▅▂</span></span>
+<span><span class="co">#&gt; receptor, character, 0, 1,  3,  9,  0, 16,  0, NA, NA, NA, NA, NA, NA, NA, NA</span></span>
+<span><span class="co">#&gt; receptor_complex, character, 0, 1,  3, 10,  0, 16,  0, NA, NA, NA, NA, NA, NA, NA, NA</span></span>
+<span><span class="co">#&gt; receptor_means, numeric, 0, 1, NA, NA, NA, NA, NA, 0.762599119, 0.618697382, 0.1256250, 0.3736708, 0.5961250, 0.9173579, 4.122105, ▇▂▁▁▁</span></span>
+<span><span class="co">#&gt; receptor_props, numeric, 0, 1, NA, NA, NA, NA, NA, 0.432848575, 0.241723874, 0.1000000, 0.2500000, 0.3703704, 0.5581395, 1.000000, ▇▇▃▂▃</span></span>
+<span><span class="co">#&gt; source, character, 0, 1,  5, 28,  0, 10,  0, NA, NA, NA, NA, NA, NA, NA, NA</span></span>
+<span><span class="co">#&gt; target, character, 0, 1,  5, 28,  0, 10,  0, NA, NA, NA, NA, NA, NA, NA, NA</span></span></code></pre>
 <pre><code><span><span class="co">#&gt; <span style="font-weight: bold;">--- Receiving response from LLM provider: ---</span></span></span></code></pre>
 <pre><code><span><span class="co">#&gt; ```r</span></span>
-<span><span class="co">#&gt; CCCPlot(cellphonedb_res)</span></span>
+<span><span class="co">#&gt; CCCPlot(cellphonedb_res, plot_type = "dot", magnitude = "lr_means", specificity = "cellphone_pvals")</span></span>
 <span><span class="co">#&gt; ```</span></span></code></pre>
 <pre><code><span><span class="co">#&gt; Code ran:</span></span>
-<span><span class="co">#&gt; CCCPlot(cellphonedb_res)</span></span></code></pre>
+<span><span class="co">#&gt; CCCPlot(cellphonedb_res, plot_type = "dot", magnitude = "lr_means", specificity = "cellphone_pvals")</span></span></code></pre>
 <p><img src="Visualizing_data_with_LLMs_files/figure-html/unnamed-chunk-11-1.png" class="r-plt" alt="" width="672"></p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
