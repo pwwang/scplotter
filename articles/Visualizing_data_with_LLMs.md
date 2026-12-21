@@ -3728,11 +3728,11 @@ chat$ask("Generate a cell-cell communication plot for the cellphonedb_res data."
     #> --- Receiving response from LLM provider: ---
 
     #> ```r
-    #> CCCPlot(cellphonedb_res, plot_type = "dot", magnitude = "lr_means", specificity = "cellphone_pvals")
+    #> CCCPlot(cellphonedb_res)
     #> ```
 
     #> Code ran:
-    #> CCCPlot(cellphonedb_res, plot_type = "dot", magnitude = "lr_means", specificity = "cellphone_pvals")
+    #> CCCPlot(cellphonedb_res)
 
 ![](Visualizing_data_with_LLMs_files/figure-html/unnamed-chunk-10-1.png)
 
@@ -4592,7 +4592,7 @@ chat$ask("Generate a cell-cell communication plot for the cellphonedb_res data."
 #> - scRepertoire::contig_list: A List of Eight Single-cell TCR Sequencing Runs.
 #> - scRepertoire::scRep_example: A Seurat Object of 500 Single T cells,
 #> --- Receiving response from LLM provider: ---
-#> scplotter::cellphonedb_res
+#> cellphonedb_res
 #> Data object identified:  scplotter::cellphonedb_res
 #> --- Sending request to LLM provider (~deepseek/deepseek-v4-flash-latest): ---
 ```
@@ -6553,10 +6553,10 @@ chat$ask("Generate a cell-cell communication plot for the cellphonedb_res data."
     #> --- Receiving response from LLM provider: ---
 
     #> ```r
-    #> CCCPlot(cellphonedb_res, plot_type = "dot", magnitude = "lr_means", specificity = "cellphone_pvals")
+    #> CCCPlot(cellphonedb_res, plot_type = "dot", method = "aggregation", magnitude = "lr_means", specificity = "cellphone_pvals")
     #> ```
 
     #> Code ran:
-    #> CCCPlot(cellphonedb_res, plot_type = "dot", magnitude = "lr_means", specificity = "cellphone_pvals")
+    #> CCCPlot(cellphonedb_res, plot_type = "dot", method = "aggregation", magnitude = "lr_means", specificity = "cellphone_pvals")
 
 ![](Visualizing_data_with_LLMs_files/figure-html/unnamed-chunk-11-1.png)
