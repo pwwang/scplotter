@@ -11,3 +11,4 @@ scplotter_presentation.pptx
 
 # generated from notebooks/*.ipynb by `make notebooks` (rendered in CI)
 pkgdown/assets/*.html
+.env
