@@ -51,7 +51,7 @@ Suggests:
     gridGraphics,
     iNEXT,
     tidygraph,
-    tidyprompt,
+    tidyprompt (>= 0.5.0),
     callr,
     metap (>= 1.11),
     knitr,
