@@ -1,12 +1,12 @@
 package:
   name: r-scplotter
-  version: 0.10.0
+  version: 0.10.1
 
 source:
   path: ..
 
 build:
-  number: 4
+  number: 1
   rpaths:
     - lib/R/lib/
     - lib/
