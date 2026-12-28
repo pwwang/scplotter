@@ -53,7 +53,9 @@
         }
         ifelse(out$.indicator, as.character(out[[id]]), NA_character_)
     } else if (identical(output, "logical") || identical(output, "bool") || identical(output, "boolean") || identical(output, "indicator")) {
-        out$.indicator
+        # The logical output is total: rows without a match (e.g. excluded by
+        # `within`) are reported as FALSE rather than NA (INV-3).
+        !is.na(out$.indicator) & out$.indicator
     } else { # data, df, data.frame
         out %>%
             filter(!!sym(".indicator")) %>%
@@ -102,6 +104,10 @@
 #' @rdname clone_selector_utils
 #' @keywords internal
 .top_wide <- function(n, group_by, data, order, id, output_within, output) {
+    # Track the original row positions so that row-aligned outputs ("id" and
+    # "logical") can be restored to the input order after `order` rearranges
+    # the rows for selection (INV-5).
+    data$.orig_row <- seq_len(nrow(data))
     if (!is.null(group_by)) {
         data <- data %>% dplyr::group_by(!!!syms(group_by))
     }
@@ -114,6 +120,10 @@
     if (!is.null(output_within) && !isFALSE(output_within)) {
         out <- out %>% mutate(.indicator = !!sym(".indicator") & !!parse_expr(output_within))
     }
+    if (isTRUE(output %in% c("id", "ids", "logical", "bool", "boolean", "indicator"))) {
+        out <- out %>% arrange(!!sym(".orig_row"))
+    }
+    out <- out %>% select(-".orig_row")
     .return_what(out, id, output)
 }
 
@@ -851,10 +861,12 @@ ne <- function(
 #' @export
 and <- function(x, y, ...) {
     type_of <- function(o) {
-        if (is.character(o) || anyNA(o)) {
-            "id"
-        } else if (is.logical(o)) {
+        # Logical vectors (including those containing NA) must be dispatched to
+        # the logical branch so `&` implements Kleene three-valued logic (INV-1).
+        if (is.logical(o)) {
             "logical"
+        } else if (is.character(o)) {
+            "id"
         } else {
             stop("[and] Unsupported output type. The output of the elements must be either 'id' or 'logical'.")
         }
@@ -898,10 +910,12 @@ and <- function(x, y, ...) {
 #' @export
 or <- function(x, y, ...) {
     type_of <- function(o) {
-        if (is.character(o) || anyNA(o)) {
-            "id"
-        } else if (is.logical(o)) {
+        # Logical vectors (including those containing NA) must be dispatched to
+        # the logical branch so `|` implements Kleene three-valued logic (INV-1).
+        if (is.logical(o)) {
             "logical"
+        } else if (is.character(o)) {
+            "id"
         } else {
             stop("[or] Unsupported output type. The output of the elements must be either 'id' or 'logical'.")
         }
