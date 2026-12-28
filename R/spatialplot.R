@@ -978,17 +978,22 @@ SpatPlot.giotto <- function(
             } else if (!is.null(features)) {
                 expr_feats <- intersect(features, GiottoClass::featIDs(object, feat_type = feat_type))
                 if (length(expr_feats) > 0) {
-                    expr_df <- t(
-                        as.matrix(
-                            GiottoClass::getExpression(
-                                gobject = object,
-                                spat_unit = spat_unit,
-                                feat_type = feat_type,
-                                values = layer,
-                                output = "matrix"
-                            )
-                        )
+                    # Subset to the requested features (and plotted cells) before
+                    # densifying so the full expression matrix is never converted
+                    # to a dense matrix.
+                    expr_mat <- GiottoClass::getExpression(
+                        gobject = object,
+                        spat_unit = spat_unit,
+                        feat_type = feat_type,
+                        values = layer,
+                        output = "matrix"
                     )
+                    expr_mat <- expr_mat[expr_feats, , drop = FALSE]
+                    cell_ids <- unique(points_args$data$cell_ID)
+                    if (!is.null(colnames(expr_mat)) && all(cell_ids %in% colnames(expr_mat))) {
+                        expr_mat <- expr_mat[, cell_ids, drop = FALSE]
+                    }
+                    expr_df <- t(as.matrix(expr_mat))
                     points_args$data[, expr_feats] <- expr_df[points_args$data$cell_ID, expr_feats, drop = FALSE]
                 }
                 points_args$color_by <- features

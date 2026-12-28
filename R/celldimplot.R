@@ -480,6 +480,92 @@ CellDimPlot.character <- function(
     )
 }
 
+#' Slice requested dimensions out of an AnnData `obsm` reduction
+#'
+#' AnnData stores `obsm` arrays as C-order (n_cells, n_dims) datasets, which
+#' `hdf5r` exposes as (n_dims, n_cells). This reads only the requested
+#' dimensions from disk instead of materializing the full embedding, and
+#' returns the (n_cells, n_dims) orientation expected by the plotting
+#' functions.
+#'
+#' @param object An `H5File` object.
+#' @param reduction Name of the reduction in `obsm`.
+#' @param dims Integer vector of 1-based dimensions to read. `NULL` defaults to
+#'   `1:2` when reading. Non-numeric `dims` fall back to a full read so that
+#'   their original semantics are preserved.
+#' @param col_names Logical. If `TRUE`, name the returned columns
+#'   `as.character(dims)`, matching the names the full embedding receives from
+#'   `cbind()`, so downstream numeric `dims` map to the same dimensions.
+#' @return A list with:
+#'   \itemize{
+#'     \item `data`: an (n_cells, length(dims)) matrix.
+#'     \item `dims`: the `dims` value to forward to the plotting function
+#'       (column positions in `data`), or the original `dims` if no slicing
+#'       occurred.
+#'   }
+#' @noRd
+h5_obsm_slice <- function(object, reduction, dims = 1:2, col_names = FALSE) {
+    ds <- object[["obsm"]][[reduction]]
+    dims_orig <- dims
+    dims_read <- dims %||% 1:2
+
+    slice <- inherits(ds, "H5D") && length(ds$dims) == 2 && is.numeric(dims_read)
+    if (slice) {
+        n_dims <- ds$dims[1]
+        dims_int <- as.integer(dims_read)
+        if (anyNA(dims_int) || any(dims_int < 1L) || any(dims_int > n_dims)) {
+            stop(
+                "[scplotter] The reduction '", reduction,
+                "' does not have enough dimensions for the specified 'dims' [",
+                paste(dims_orig, collapse = ", "), "]. Available: ", n_dims, "."
+            )
+        }
+        data <- t(ds[dims_int, , drop = FALSE])
+        if (isTRUE(col_names)) {
+            colnames(data) <- as.character(dims_int)
+        }
+        return(list(data = data, dims = if (is.null(dims_orig)) NULL else seq_along(dims_int)))
+    }
+
+    # Fallback for other encodings (e.g., an `obsm` group) or non-numeric
+    # `dims`: read the full embedding as before.
+    if (inherits(ds, "H5D")) {
+        if (length(ds$dims) == 2) {
+            data <- t(ds$read())
+        } else {
+            data <- as.matrix(ds$read())
+        }
+    } else if (inherits(ds, "H5Group")) {
+        if (all(c("data", "indices", "indptr") %in% names(ds))) {
+            data <- t(as.matrix(h5group_to_matrix(ds)))
+        } else {
+            data <- as.matrix(h5group_to_dataframe(ds))
+        }
+    } else {
+        data <- as.matrix(ds)
+    }
+
+    if (is.numeric(dims_read) && length(dim(data)) == 2) {
+        n_dims <- ncol(data)
+        dims_int <- as.integer(dims_read)
+        if (anyNA(dims_int) || any(dims_int < 1L) || any(dims_int > n_dims)) {
+            stop(
+                "[scplotter] The reduction '", reduction,
+                "' does not have enough dimensions for the specified 'dims' [",
+                paste(dims_orig, collapse = ", "), "]. Available: ", n_dims, "."
+            )
+        }
+        data <- data[, dims_int, drop = FALSE]
+        if (isTRUE(col_names)) {
+            colnames(data) <- as.character(dims_int)
+        }
+        out_dims <- if (is.null(dims_orig)) NULL else seq_along(dims_int)
+    } else {
+        out_dims <- dims_orig
+    }
+    list(data = data, dims = out_dims)
+}
+
 #' @export
 CellDimPlot.H5File <- function(
     object, reduction = NULL, graph = NULL, group_by = NULL, ident = NULL,
@@ -520,14 +606,22 @@ CellDimPlot.H5File <- function(
         colnames(graph) <- rownames(graph) <- object[['obs']][['index']]$read()
     }
 
-    data <- cbind(t(object[["obsm"]][[reduction]]$read()), h5group_to_dataframe(object[['obs']]))
+    dots <- list(...)
+    obsm <- h5_obsm_slice(object, reduction, dims = dots$dims, col_names = TRUE)
+    data <- cbind(obsm$data, h5group_to_dataframe(object[['obs']]))
     rownames(data) <- object[['obs']][['index']]$read()
 
     if (!is.null(velocity)) {
-        velocity <- t(object[["obsm"]][[velocity]]$read())
+        velocity <- h5_obsm_slice(object, velocity, dims = 1:2)$data
     }
 
-    DimPlot(data, graph = graph, group_by = group_by, velocity = velocity, ...)
+    if ("dims" %in% names(dots)) {
+        dots["dims"] <- list(obsm$dims)
+    }
+    do.call(
+        DimPlot,
+        c(list(data = data, graph = graph, group_by = group_by, velocity = velocity), dots)
+    )
 }
 
 
@@ -891,8 +985,8 @@ CellVelocityPlot.H5File <- function(
     }
 
     VelocityPlot(
-        embedding = t(object[["obsm"]][[reduction]]$read())[, 1:2, drop = FALSE],
-        v_embedding = t(object[["obsm"]][[v_reduction]]$read())[, 1:2, drop = FALSE],
+        embedding = h5_obsm_slice(object, reduction, dims = 1:2)$data,
+        v_embedding = h5_obsm_slice(object, v_reduction, dims = 1:2)$data,
         group_by = group_by,
         ...
     )
