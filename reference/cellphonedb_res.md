@@ -4,7 +4,57 @@ The dataset is generated using python package LIANA
 
 ## Format
 
-A `data.frame` with 10 rows and 6 columns
+A `data.frame` with 437 rows and 12 columns:
+
+- `ligand`:
+
+  Character. Ligand gene symbol.
+
+- `ligand_complex`:
+
+  Character. Ligand complex name.
+
+- `ligand_means`:
+
+  Numeric. Mean expression of the ligand in the source cluster.
+
+- `ligand_props`:
+
+  Numeric. Proportion of cells expressing the ligand in the source
+  cluster.
+
+- `receptor`:
+
+  Character. Receptor gene symbol.
+
+- `receptor_complex`:
+
+  Character. Receptor complex name.
+
+- `receptor_means`:
+
+  Numeric. Mean expression of the receptor in the target cluster.
+
+- `receptor_props`:
+
+  Numeric. Proportion of cells expressing the receptor in the target
+  cluster.
+
+- `source`:
+
+  Character. Source cell cluster.
+
+- `target`:
+
+  Character. Target cell cluster.
+
+- `lr_means`:
+
+  Numeric. Mean expression of the ligand-receptor interaction.
+
+- `cellphone_pvals`:
+
+  Numeric. CellPhoneDB p-value.
 
 ## Source
 

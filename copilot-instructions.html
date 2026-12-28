@@ -134,35 +134,46 @@ make notebooks     # Convert notebooks to HTML (use EXECUTE=true to run)</code><
 <li>Focus on clone selector logic, not plot outputs</li>
 <li>Run via <code><a href="https://devtools.r-lib.org/reference/test.html" class="external-link">devtools::test()</a></code> or <code>make test</code>
 </li>
+<li>Property-based regression suite: <code>tests/testthat/test-property-*.R</code> (generators in <code>tests/testthat/helper-property.R</code>; suite inventory/mapping in <code>tests/property/</code>)</li>
 </ul></div>
 <div class="section level3">
 <h3 id="documentation">Documentation<a class="anchor" aria-label="anchor" href="#documentation"></a></h3>
-<ul><li>Roxygen2 for function docs (roxygen2 7.3.3)</li>
+<ul><li>Roxygen2 for function docs (roxygen2 8.1.0)</li>
 <li>pkgdown site config: <code>_pkgdown.yml</code> (Bootstrap 5, litera theme)</li>
 <li>Spatial examples in <code>vignettes/articles/</code> (16 platform-specific tutorials)</li>
 </ul></div>
 <div class="section level3">
+<h3 id="shared-helpers--benchmarks">Shared Helpers &amp; Benchmarks<a class="anchor" aria-label="anchor" href="#shared-helpers--benchmarks"></a></h3>
+<ul><li>
+<code>R/utils.R</code>: shared runtime helpers such as <code><a href="reference/h5group_to_dataframe.html">h5group_to_dataframe()</a></code>, <code><a href="reference/h5group_to_matrix.html">h5group_to_matrix()</a></code>, and <code>check_columns()</code> resolved from <code>plotthis</code> via <code><a href="https://rdrr.io/r/utils/getFromNamespace.html" class="external-link">getFromNamespace()</a></code>
+</li>
+<li>
+<code>benchmarks/opt_baseline.R</code> + <code>benchmarks/baseline.json</code>: performance baseline probe (<code>PKG &lt;- "scplotter"</code>, <code>import_only</code>)</li>
+</ul></div>
+<div class="section level3">
 <h3 id="cicd-githubworkflowsmainyml">CI/CD (.github/workflows/main.yml)<a class="anchor" aria-label="anchor" href="#cicd-githubworkflowsmainyml"></a></h3>
-<ul><li>Runs on Ubuntu (R 4.4.1)</li>
+<ul><li>Runs on Ubuntu with R 4.5 (<code>r-version: 4.5</code>), matrix over <code>scRepertoire</code> versions <code>2.7.3</code> and <code>2.9.1</code>
+</li>
 <li>Installs system dep: <code>libglpk40</code> for igraph</li>
-<li>Builds pkgdown site, deploys to gh-pages</li>
-<li>Requires <code>OPENAI_API_KEY</code> secret for LLM vignette</li>
+<li>For <code>scRepertoire</code> 2.9.1, installs <code>BorchLab/immReferent@v0.99.7</code> and <code>BorchLab/immApex@1.7.1</code> from GitHub, and pins BH to 1.90.0-1</li>
+<li>Runs <code>R CMD check</code>, renders notebooks, builds pkgdown site, deploys to gh-pages (deploy runs only on non-PR pushes for the 2.9.1 matrix job)</li>
+<li>Requires <code>OPENAI_API_KEY</code> and <code>OPENROUTER_API_KEY</code> secrets for LLM vignettes</li>
 </ul></div>
 </div>
 <div class="section level2">
 <h2 id="package-dependencies">Package Dependencies<a class="anchor" aria-label="anchor" href="#package-dependencies"></a></h2>
-<p><strong>Core</strong>: <code>plotthis</code> (main plotting engine), <code>scRepertoire</code> (pinned to v2.7.3 via <code>Remotes:</code>), <code>Seurat</code> (&gt;= 5.0.0), <code>SeuratObject</code></p>
+<p><strong>Core</strong>: <code>plotthis</code> (&gt;= 0.14.1, main plotting engine), <code>scRepertoire</code> (&gt;= 2.7.3, <code>Remotes:</code> pins <code>BorchLab/scRepertoire@v2.7.3</code>), <code>Seurat</code> (&gt;= 5.0.0), <code>SeuratObject</code></p>
 <p><strong>Spatial</strong>: <code>GiottoClass</code>, <code>GiottoData</code>, <code>hdf5r</code>, <code>terra</code></p>
 <p><strong>TCR/BCR</strong>: <code>scRepertoire</code>, <code>iNEXT</code> (rarefaction), <code>metap</code> (&gt;= 1.11, p-value combination)</p>
-<p><strong>LLM</strong>: <code>tidyprompt</code> (from GitHub: KennispuntTwente/tidyprompt), <code>callr</code></p>
-<p><strong>Remotes</strong>: <code>plotthis</code>, <code>GiottoClass</code>, <code>GiottoData</code>, <code>tidyprompt</code> installed from GitHub via <code>Remotes:</code> field</p>
+<p><strong>LLM</strong>: <code>tidyprompt</code> (&gt;= 0.5.0, from GitHub: KennispuntTwente/tidyprompt), <code>callr</code></p>
+<p><strong>Remotes</strong>: <code>plotthis</code> (pwwang/plotthis), <code>BorchLab/scRepertoire@v2.7.3</code>, <code>BorchLab/immApex@1.4.0</code>, <code>GiottoClass</code>, <code>GiottoData</code>, <code>tidyprompt</code> installed from GitHub via <code>Remotes:</code> field</p>
 </div>
 <div class="section level2">
 <h2 id="common-pitfalls">Common Pitfalls<a class="anchor" aria-label="anchor" href="#common-pitfalls"></a></h2>
 <ol style="list-style-type: decimal"><li>
 <strong>Don’t implement plots</strong>: Call <code>plotthis::*Plot()</code>, don’t reinvent visualization logic</li>
 <li>
-<strong>Version constraints</strong>: <code>scRepertoire</code> is pinned to v2.7.3 – the newest release that still supports R 4.4. Do not bump to 2.9.1: it requires <code>immApex &gt;= 1.7.1</code>, and every immApex from 1.5.x on Imports <code>immReferent</code>, which declares <code>R (&gt;= 4.5.0)</code>. immApex stays at 1.4.0, the last release without immReferent. Internal helpers are resolved by name at runtime (<code>R/screp-compat.R</code>), so older installs such as v2.2.1 keep working and a future bump past 2.9.1 needs no code change. <code>ggVennDiagram &gt;= 1.5.0</code>
+<strong>Version constraints</strong>: <code>DESCRIPTION</code> requires <code>R (&gt;= 4.5.0)</code> and <code>scRepertoire (&gt;= 2.7.3)</code>, with <code>Remotes:</code> pinning <code>BorchLab/scRepertoire@v2.7.3</code> and <code>BorchLab/immApex@1.4.0</code> for local/dev installs. CI runs a matrix over <code>scRepertoire</code> 2.7.3 and 2.9.1; for 2.9.1 the workflow installs <code>BorchLab/immReferent@v0.99.7</code> and <code>BorchLab/immApex@1.7.1</code> from GitHub (Bioc 3.22 for R 4.5 ships neither) and pins BH to 1.90.0-1. Internal helpers are resolved by name at runtime (<code>R/screp-compat.R</code>), so older installs such as v2.2.1 keep working and versions 2.7.3–2.9.1 need no code change. <code>ggVennDiagram &gt;= 1.5.0</code>
 </li>
 <li>
 <strong>Lazy data</strong>: <code>LazyData: true</code> with <code>xz</code> compression for included datasets (<code>data/*.rda</code>)</li>
