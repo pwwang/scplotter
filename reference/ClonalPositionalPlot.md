@@ -123,9 +123,7 @@ ClonalPositionalPlot(
   A named list of arguments passed to
   [`ggplot2::theme()`](https://ggplot2.tidyverse.org/reference/theme.html)
   for customizing the plot appearance. For bar plots,
-  `panel.grid.major.y` defaults to
-  [`element_blank()`](https://ggplot2.tidyverse.org/reference/element.html)
-  for a cleaner look.
+  `panel.grid.major.y` defaults to `element_blank()` for a cleaner look.
 
 - xlab:
 

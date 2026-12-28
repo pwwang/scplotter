@@ -102,8 +102,7 @@ ClonalKmerPlot(
   A named list of arguments passed to
   [`ggplot2::theme()`](https://ggplot2.tidyverse.org/reference/theme.html)
   for customizing the plot appearance. For bar and line plots,
-  `panel.grid.major.y` defaults to
-  [`element_blank()`](https://ggplot2.tidyverse.org/reference/element.html).
+  `panel.grid.major.y` defaults to `element_blank()`.
 
 - aspect.ratio:
 

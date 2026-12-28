@@ -278,15 +278,13 @@ EnrichmentPlot(
   Character. A row-level predicate evaluated with
   [`dplyr::filter()`](https://dplyr.tidyverse.org/reference/filter.html)
   after ordering, per `split_by`/`group_by`/`facet_by` group. It may
-  reference any column plus
-  [`row_number()`](https://dplyr.tidyverse.org/reference/row_number.html),
-  [`n()`](https://dplyr.tidyverse.org/reference/context.html),
-  `.row_number`, `.n_rows`, and `.term_rank`. For example,
-  `"row_number() <= 2"` keeps two rows per group, `".row_number <= 2"`
-  keeps two rows overall, and `".term_rank <= 10"` keeps the 10 best
-  terms with all of their rows. Conditions are applied to the same rows,
-  so a second condition does not renumber after the first. When
-  supplied, it replaces `top_term`. Default: `NULL`.
+  reference any column plus `row_number()`, `n()`, `.row_number`,
+  `.n_rows`, and `.term_rank`. For example, `"row_number() <= 2"` keeps
+  two rows per group, `".row_number <= 2"` keeps two rows overall, and
+  `".term_rank <= 10"` keeps the 10 best terms with all of their rows.
+  Conditions are applied to the same rows, so a second condition does
+  not renumber after the first. When supplied, it replaces `top_term`.
+  Default: `NULL`.
 
 - palette:
 
@@ -428,16 +426,12 @@ comma-separated list of
 expressions. A bare column name is ordered ascending when it is a
 p-value column (`pvalue`, `p.adjust`, `qvalue`), enrichR's
 `P.value`/`Adjusted.P.value`, or `Rank`, and descending otherwise; wrap
-it in [`desc()`](https://dplyr.tidyverse.org/reference/desc.html) (or
-use any other expression
-[`arrange()`](https://dplyr.tidyverse.org/reference/arrange.html)
-accepts) to control the direction explicitly. So
+it in `desc()` (or use any other expression `arrange()` accepts) to
+control the direction explicitly. So
 `metric = "zScore", sig_metric = "qvalue"` ranks rows by `qvalue` unless
 `order_by` says otherwise. Two deterministic tie-breakers are appended
 when the user did not name them: the fill metric (descending) and
-`Description` (ascending). This makes
-[`row_number()`](https://dplyr.tidyverse.org/reference/row_number.html)
-stable.
+`Description` (ascending). This makes `row_number()` stable.
 
 Selection then happens in one of two ways:
 
@@ -448,19 +442,17 @@ Selection then happens in one of two ways:
 
 The predicate in `select` is evaluated per group, where a group is one
 combination of `split_by`, `group_by`, and `facet_by` levels. Inside it,
-[`row_number()`](https://dplyr.tidyverse.org/reference/row_number.html)
-counts rows within the group and
-[`n()`](https://dplyr.tidyverse.org/reference/context.html) is the group
-size. The package-supplied columns `.row_number` and `.n_rows` count
-across the whole table instead, so `select = ".row_number <= 2"` keeps
-two rows overall while `select = "row_number() <= 2"` keeps two rows per
-group. The package-supplied column `.term_rank` ranks each term
-(`Description`) once, on the incoming data before any selection: one
-rank per distinct term, by that term's best `sig_metric` value anywhere
-in the table (smallest first for p-value columns, largest first
-otherwise), with ties broken by `Description` ascending. It is therefore
-the rank among the incoming terms, not among the rows that survive
-`select` — no single-pass predicate can rank the survivors.
+`row_number()` counts rows within the group and `n()` is the group size.
+The package-supplied columns `.row_number` and `.n_rows` count across
+the whole table instead, so `select = ".row_number <= 2"` keeps two rows
+overall while `select = "row_number() <= 2"` keeps two rows per group.
+The package-supplied column `.term_rank` ranks each term (`Description`)
+once, on the incoming data before any selection: one rank per distinct
+term, by that term's best `sig_metric` value anywhere in the table
+(smallest first for p-value columns, largest first otherwise), with ties
+broken by `Description` ascending. It is therefore the rank among the
+incoming terms, not among the rows that survive `select` — no
+single-pass predicate can rank the survivors.
 `select = ".term_rank <= 10"` keeps the 10 best terms with every row of
 each kept.
 
