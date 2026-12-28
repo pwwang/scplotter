@@ -224,6 +224,7 @@ SpatPlot.Seurat.Visium <- function(
     for (element in layers) {
         if (element == "image") {
             if (image %in% names(object@images)) {
+                require_pkg("terra", context = "to plot spatial images in SpatPlot()")
                 image_obj <- object@images[[image]]
                 img <- terra::rast(image_obj@image)
                 image_scale <- image_scale %||% which.min(image_obj@scale.factors)
@@ -634,6 +635,11 @@ SpatPlot.giotto <- function(
         theme <- utils::getFromNamespace(theme, "plotthis")
     }
 
+    require_pkg(
+        "GiottoClass",
+        context = "for Giotto objects in SpatPlot()",
+        extra = 'remotes::install_github("giotto-suite/GiottoClass")'
+    )
     spat_unit <- GiottoClass::set_default_spat_unit(
         gobject = object,
         spat_unit = spat_unit
@@ -655,6 +661,9 @@ SpatPlot.giotto <- function(
 
     if (isTRUE(image)) {
         if ("fov" %in% colnames(GiottoClass::pDataDT(object))) {
+            if (length(object@images) > 0) {
+                require_pkg("terra", context = "to read Giotto image extents in SpatPlot()")
+            }
             image <- c()
             image_exts <- list()
             for (im in names(object@images)) {
@@ -695,6 +704,7 @@ SpatPlot.giotto <- function(
             padding <- if ("image" %in% layers) 0 else 0.05
         }
         if (padding > 0) {
+            require_pkg("terra", context = "to compute padded image extent in SpatPlot()")
             delta_x <- diff(ext[c(1, 2)]) * padding
             delta_y <- diff(ext[c(3, 4)]) * padding
             ext <- terra::ext(c(
@@ -718,6 +728,7 @@ SpatPlot.giotto <- function(
                 }
                 for (imobj in image_obj) {
                     if (length(image_obj) == 1) {
+                        require_pkg("terra", context = "to read Giotto image extent in SpatPlot()")
                         ext <- ext %||% as.vector(terra::ext(imobj))
                     }
                     image_args <- args[startsWith(names(args), "image_")]
@@ -725,6 +736,7 @@ SpatPlot.giotto <- function(
                     if ("raster_object" %in% methods::slotNames(imobj)) {
                         image_args$data <- imobj@raster_object
                     } else if ("mg_object" %in% methods::slotNames(imobj)) {
+                        require_pkg("terra", context = "to rasterize Giotto images in SpatPlot()")
                         image_args$data <- terra::rast(as.numeric(imobj@mg_object[[1]]), extent = ext)
                     } else {
                         stop("[SpatPlot] No raster object found in the Giotto image.")
@@ -775,6 +787,7 @@ SpatPlot.giotto <- function(
                 include_poly_info = TRUE,
                 poly_info = shapes_feat_type
             )
+            require_pkg("data.table", context = "for Giotto 'shapes' layer in SpatPlot()")
             shapes_dt <- data.table::rbindlist(shapes_combo, fill = TRUE)
 
             shapes_args <- args[startsWith(names(args), "shapes_")]
@@ -871,6 +884,7 @@ SpatPlot.giotto <- function(
                         )
                     }
 
+                    require_pkg("data.table", context = "for Giotto molecule/feature points in SpatPlot()")
                     points_args$data <- data.table::rbindlist(points_args$data, fill = TRUE)
                 }
             } else {
@@ -945,6 +959,7 @@ SpatPlot.giotto <- function(
                 if (is.null(features)) {
                     stop("[SpatPlot] 'features' must be provided as molecules when 'group_by' is 'molecules'.")
                 }
+                require_pkg("data.table", context = "for Giotto molecule points in SpatPlot()")
                 points_args$data <- data.table::rbindlist(
                     lapply(split(points_args$data, points_args$data$feat_ID), function(x) {
                         if (x$feat_ID[1] %in% features) {

@@ -523,6 +523,11 @@ SCPlotterChat <- R6::R6Class(
         #'   Note: this overrides the `verbose` setting of the provider object.
         #' @return A new `SCPlotterChat` instance (R6 object).
         initialize = function(provider, verbose = FALSE) {
+            require_pkg(
+                "tidyprompt",
+                context = "to use SCPlotterChat",
+                extra = 'remotes::install_github("KennispuntTwente/tidyprompt")'
+            )
             if (!inherits(provider, "LlmProvider")) {
                 stop("The provider must be an instance of llm_provider-class from tidyprompt.")
             }

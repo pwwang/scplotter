@@ -12,6 +12,30 @@ devtools::install_github("pwwang/scplotter")
 $ conda install pwwang::r-scplotter
 ```
 
+### Optional dependencies
+
+Optional packages listed in `Suggests` are only needed for specific features and are checked at runtime with actionable installation messages:
+
+```r
+# Combine duplicated p-values in CCCPlot() / MarkersPlot()
+# (metap imports mutoss, which imports Bioconductor's multtest)
+BiocManager::install(c("multtest", "metap"))
+
+# Significance marks and dot sizing in MarkersPlot()
+BiocManager::install("ComplexHeatmap")
+
+# Giotto spatial object support (also see GiottoData for example datasets)
+remotes::install_github("giotto-suite/GiottoClass")
+
+# LLM interface (SCPlotterChat)
+remotes::install_github("KennispuntTwente/tidyprompt")
+
+# AnnData (.h5ad) reading and Seurat clonal subsetting
+install.packages(c("hdf5r", "tidyseurat"))
+```
+
+When using conda (`conda install pwwang::r-scplotter`), installing `hdf5r` and Bioconductor packages (`multtest`, `ComplexHeatmap`) from `conda-forge`/`bioconda` avoids missing system-library issues.
+
 ## Gallery
 
 ### scRNA-seq

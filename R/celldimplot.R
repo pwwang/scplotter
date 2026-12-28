@@ -327,6 +327,11 @@ CellDimPlot.giotto <- function(
     group_by <- group_by %||% ident
     stopifnot("[CellDimPlot] 'group_by' is required for giotto objects." = !is.null(group_by))
 
+    require_pkg(
+        "GiottoClass",
+        context = "for Giotto objects in CellDimPlot()",
+        extra = 'remotes::install_github("giotto-suite/GiottoClass")'
+    )
     spat_unit <- GiottoClass::set_default_spat_unit(
         gobject = object,
         spat_unit = spat_unit
@@ -361,6 +366,7 @@ CellDimPlot.giotto <- function(
             )
         }
         graph_info <- graph_info[1, , drop = FALSE]
+        require_pkg("igraph", context = "to plot nearest-neighbor graphs in CellDimPlot()")
         graph <- igraph::as_adjacency_matrix(GiottoClass::getNearestNetwork(
             object,
             spat_unit = spat_unit,
@@ -463,6 +469,7 @@ CellDimPlot.character <- function(
         is.null(group_by) || is.null(ident) || identical(group_by, ident))
     group_by <- group_by %||% ident
 
+    require_pkg("hdf5r", context = "to read .h5ad files in CellDimPlot()")
     object <- hdf5r::H5File$new(object, mode = "r")
     on.exit(object$close_all())
 
@@ -507,6 +514,7 @@ CellDimPlot.H5File <- function(
         }
 
         graph <- h5group_to_matrix(ggrp)
+        require_pkg("igraph", context = "to plot connectivities graphs in CellDimPlot()")
         graph <- igraph::graph_from_adjacency_matrix(graph, mode = "undirected", weighted = TRUE)
         graph <- igraph::as_adjacency_matrix(graph, attr = "weight", sparse = TRUE)
         colnames(graph) <- rownames(graph) <- object[['obs']][['index']]$read()
@@ -721,6 +729,11 @@ CellVelocityPlot.giotto <- function(
         is.null(group_by) || is.null(ident) || identical(group_by, ident))
     group_by <- group_by %||% ident
 
+    require_pkg(
+        "GiottoClass",
+        context = "for Giotto objects in CellVelocityPlot()",
+        extra = 'remotes::install_github("giotto-suite/GiottoClass")'
+    )
     spat_unit <- GiottoClass::set_default_spat_unit(
         gobject = object,
         spat_unit = spat_unit
@@ -823,6 +836,7 @@ CellVelocityPlot.character <- function(
         is.null(group_by) || is.null(ident) || identical(group_by, ident))
     group_by <- group_by %||% ident
 
+    require_pkg("hdf5r", context = "to read .h5ad files in CellVelocityPlot()")
     object <- hdf5r::H5File$new(object, mode = "r")
     on.exit(object$close_all())
 

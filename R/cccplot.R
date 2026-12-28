@@ -379,8 +379,8 @@ CCCPlot <- function(
         if (method == "aggregation") {
             links <- data %>% group_by(!!!syms(c(source_col, target_col, split_by, columns_split_by, rows_split_by)))
             if (is.null(magnitude)) {
-                magnitiude <- "mag_score"
-                links[[magnitiude]] <- NA
+                magnitude <- "mag_score"
+                links[[magnitude]] <- NA
             }
             if (is.null(specificity)) {
                 links <- suppressWarnings({ links %>%
@@ -390,6 +390,11 @@ CCCPlot <- function(
                     )
                 })
             } else {
+                require_pkg(
+                    "metap",
+                    context = "to combine specificity p-values in CCCPlot()",
+                    extra = 'BiocManager::install(c("multtest", "metap"))'
+                )
                 metap_fn <- getFromNamespace(meta_specificity, "metap")
                 links <- suppressWarnings({ links %>%
                     filter(!is.na(!!sym(specificity))) %>%
