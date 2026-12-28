@@ -11,6 +11,36 @@ check_columns <- getFromNamespace("check_columns", "plotthis")
 # dependencies in R code", hence tidygraph in Suggests
 combine_plots <- getFromNamespace("combine_plots", "plotthis")
 
+#' Check that an optional package is installed
+#'
+#' @param pkg Package name.
+#' @param context Optional description of why the package is needed.
+#' @param bioc Logical; if `TRUE`, recommend `BiocManager::install()`.
+#' @param extra Optional install command string overriding the default hint.
+#' @return `TRUE` invisibly if the package is available; otherwise stops with
+#'   an actionable installation message.
+#' @keywords internal
+require_pkg <- function(pkg, context = NULL, bioc = FALSE, extra = NULL) {
+    if (requireNamespace(pkg, quietly = TRUE)) {
+        return(invisible(TRUE))
+    }
+    install_cmd <- if (!is.null(extra)) {
+        extra
+    } else if (isTRUE(bioc)) {
+        sprintf('BiocManager::install("%s")', pkg)
+    } else {
+        sprintf('install.packages("%s")', pkg)
+    }
+    msg <- sprintf("Package '%s' is required", pkg)
+    if (!is.null(context) && nzchar(context)) {
+        msg <- paste0(msg, " ", context)
+    }
+    stop(
+        sprintf("%s, but it is not installed. Install it with:\n  %s", msg, install_cmd),
+        call. = FALSE
+    )
+}
+
 #' Try to read a H5Group as a data.frame
 #' @keywords internal
 #' @param x H5Group object
@@ -56,10 +86,13 @@ h5group_to_matrix <- function(x) {
     }
     if ('shape' %in% names(x)) {
         shape <- x[['shape']]$read()
-    } else if ('shape' %in% hdf5r::h5attr_names(x)) {
-        shape <- hdf5r::h5attr(x, 'shape')
     } else {
-        stop("H5Group does not contain the 'shape' information.")
+        require_pkg("hdf5r", context = "to read H5AD matrix attributes")
+        if ('shape' %in% hdf5r::h5attr_names(x)) {
+            shape <- hdf5r::h5attr(x, 'shape')
+        } else {
+            stop("H5Group does not contain the 'shape' information.")
+        }
     }
 
     if (length(shape) != 2) {
@@ -71,6 +104,7 @@ h5group_to_matrix <- function(x) {
     indptr <- x[['indptr']]$read()
 
     # Construct sparse matrix (dgCMatrix is default)
+    require_pkg("Matrix", context = "to read sparse matrices from H5AD files")
     Matrix::sparseMatrix(
         i = indices + 1,  # Convert to 1-based indexing
         p = indptr,  # Convert to 1-based indexing
@@ -145,6 +179,7 @@ subset_seurat <- function(object, ...) {
                   # Restore as single-column sparse matrix
                   warning(sprintf("Restoring corrupted layer '%s' in assay '%s' (1D vector -> sparse matrix)",
                                 layer_name, assay_name), call. = FALSE)
+                  require_pkg("Matrix", context = "to repair corrupted Seurat v5 layers")
                   object@assays[[assay_name]]@layers[[layer_name]] <-
                     Matrix::Matrix(corrupted_data, nrow = n_features, ncol = 1, sparse = TRUE)
                 } else {

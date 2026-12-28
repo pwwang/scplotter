@@ -660,9 +660,11 @@ MarkersPlot <- function(
                 if (any(p == 0)) {
                     return(0)
                 }
-                if (!requireNamespace("metap", quietly = TRUE)) {
-                    stop("[MarkersPlot] The 'metap' package is required to combine duplicated p-values.")
-                }
+                require_pkg(
+                    "metap",
+                    context = "to combine duplicated p-values in MarkersPlot()",
+                    extra = 'BiocManager::install(c("multtest", "metap"))'
+                )
                 metap::sumlog(p)$p
             }
             sig_mat <- tidyr::pivot_wider(
@@ -699,6 +701,7 @@ MarkersPlot <- function(
                 startsWith(sig_mark, "(") && endsWith(sig_mark, ")") |
                 startsWith(sig_mark, "{") && endsWith(sig_mark, "}")
             ) {
+                require_pkg("ComplexHeatmap", context = "to draw significance marks in MarkersPlot()", bioc = TRUE)
                 pname <- ifelse(p_adjust, "padj", "p")
                 if (show_labels) {
                     args$cell_type <- "label+mark"
@@ -724,6 +727,7 @@ MarkersPlot <- function(
             } else if (show_labels) {
                 args$cell_type <- "label"
             } else {  # arbitrary sig_mark
+                require_pkg("ComplexHeatmap", context = "to draw significance marks in MarkersPlot()", bioc = TRUE)
                 args$cell_type <- "label"
                 args$label <- function(x, i, j) {
                     pval <- ComplexHeatmap::pindex(sig_mat, i, j)
@@ -758,6 +762,7 @@ MarkersPlot <- function(
             ds_mat <- ds_mat[genes, groups, drop = FALSE]
             ds_mat <- as.matrix(ds_mat)
 
+            require_pkg("ComplexHeatmap", context = "to size dots in MarkersPlot()", bioc = TRUE)
             args$cell_type <- "dot"
             args$dot_size <- function(x, i, j) {
                 ComplexHeatmap::pindex(ds_mat, i, j)

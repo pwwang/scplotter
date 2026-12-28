@@ -421,6 +421,11 @@ CellStatPlot.giotto <- function(
 ) {
     stopifnot("[CellStatPlot] 'ident' is required for Giotto object." = !is.null(ident))
 
+    require_pkg(
+        "GiottoClass",
+        context = "for Giotto objects in CellStatPlot()",
+        extra = 'remotes::install_github("giotto-suite/GiottoClass")'
+    )
     spat_unit <- GiottoClass::set_default_spat_unit(
         gobject = object,
         spat_unit = spat_unit
@@ -483,6 +488,7 @@ CellStatPlot.character <- function(
         stop("[CellStatPlot] Currently only supports .h5ad files when called with a string/path.")
     }
 
+    require_pkg("hdf5r", context = "to read .h5ad files in CellStatPlot()")
     object <- hdf5r::H5File$new(object, mode = "r")
     on.exit(object$close_all())
 

@@ -746,6 +746,11 @@ FeatureStatPlot.giotto <- function(
     should_shrink <- !plot_type %in% c("dim", "heatmap", "dot")
     should_pivot <- !plot_type %in% c("dim", "heatmap", "dot", "cor")
 
+    require_pkg(
+        "GiottoClass",
+        context = "for Giotto objects in FeatureStatPlot()",
+        extra = 'remotes::install_github("giotto-suite/GiottoClass")'
+    )
     spat_unit <- GiottoClass::set_default_spat_unit(
         gobject = object,
         spat_unit = spat_unit
@@ -820,6 +825,7 @@ FeatureStatPlot.giotto <- function(
             )
         }
         graph_info <- graph_info[1, , drop = FALSE]
+        require_pkg("igraph", context = "to plot nearest-neighbor graphs in FeatureStatPlot()")
         graph <- igraph::as_adjacency_matrix(GiottoClass::getNearestNetwork(
             object,
             spat_unit = spat_unit,
@@ -939,6 +945,7 @@ FeatureStatPlot.character <- function(
         stop("[FeatureStatPlot] Currently only supports .h5ad files when called with a string/path.")
     }
 
+    require_pkg("hdf5r", context = "to read .h5ad files in FeatureStatPlot()")
     object <- hdf5r::H5File$new(object, mode = "r")
     on.exit(object$close_all())
 
@@ -982,6 +989,7 @@ FeatureStatPlot.H5File <- function(
     assay_key <- ifelse(identical(assay, "RNA"), "X", paste0("layers/", assay))
     assay_data <- h5group_to_matrix(object[[assay_key]])
 
+    require_pkg("hdf5r", context = "to read .h5ad files in FeatureStatPlot()")
     feature_key <- hdf5r::h5attr(object[["var"]], "_index")  # index
     assay_features <- object[["var"]][[feature_key]]$read()
     rownames(assay_data) <- assay_features
@@ -1018,6 +1026,7 @@ FeatureStatPlot.H5File <- function(
         }
 
         graph <- h5group_to_matrix(ggrp)
+        require_pkg("igraph", context = "to plot connectivities graphs in FeatureStatPlot()")
         graph <- igraph::graph_from_adjacency_matrix(graph, mode = "undirected", weighted = TRUE)
         graph <- igraph::as_adjacency_matrix(graph, attr = "weight", sparse = TRUE)
         colnames(graph) <- rownames(graph) <- object[['obs']][['index']]$read()
