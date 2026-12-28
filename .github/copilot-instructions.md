@@ -75,34 +75,40 @@ make notebooks     # Convert notebooks to HTML (use EXECUTE=true to run)
 - Framework: `testthat` (see `tests/testthat/test-*.R`)
 - Focus on clone selector logic, not plot outputs
 - Run via `devtools::test()` or `make test`
+- Property-based regression suite: `tests/testthat/test-property-*.R` (generators in `tests/testthat/helper-property.R`; suite inventory/mapping in `tests/property/`)
 
 ### Documentation
-- Roxygen2 for function docs (roxygen2 7.3.3)
+- Roxygen2 for function docs (roxygen2 8.1.0)
 - pkgdown site config: `_pkgdown.yml` (Bootstrap 5, litera theme)
 - Spatial examples in `vignettes/articles/` (16 platform-specific tutorials)
 
+### Shared Helpers & Benchmarks
+- `R/utils.R`: shared runtime helpers such as `h5group_to_dataframe()`, `h5group_to_matrix()`, and `check_columns()` resolved from `plotthis` via `getFromNamespace()`
+- `benchmarks/opt_baseline.R` + `benchmarks/baseline.json`: performance baseline probe (`PKG <- "scplotter"`, `import_only`)
+
 ### CI/CD (.github/workflows/main.yml)
-- Runs on Ubuntu (R 4.4.1)
+- Runs on Ubuntu with R 4.5 (`r-version: 4.5`), matrix over `scRepertoire` versions `2.7.3` and `2.9.1`
 - Installs system dep: `libglpk40` for igraph
-- Builds pkgdown site, deploys to gh-pages
-- Requires `OPENAI_API_KEY` secret for LLM vignette
+- For `scRepertoire` 2.9.1, installs `BorchLab/immReferent@v0.99.7` and `BorchLab/immApex@1.7.1` from GitHub, and pins BH to 1.90.0-1
+- Runs `R CMD check`, renders notebooks, builds pkgdown site, deploys to gh-pages (deploy runs only on non-PR pushes for the 2.9.1 matrix job)
+- Requires `OPENAI_API_KEY` and `OPENROUTER_API_KEY` secrets for LLM vignettes
 
 ## Package Dependencies
 
-**Core**: `plotthis` (main plotting engine), `scRepertoire` (pinned to v2.7.3 via `Remotes:`), `Seurat` (>= 5.0.0), `SeuratObject`
+**Core**: `plotthis` (>= 0.14.1, main plotting engine), `scRepertoire` (>= 2.7.3, `Remotes:` pins `BorchLab/scRepertoire@v2.7.3`), `Seurat` (>= 5.0.0), `SeuratObject`
 
 **Spatial**: `GiottoClass`, `GiottoData`, `hdf5r`, `terra`
 
 **TCR/BCR**: `scRepertoire`, `iNEXT` (rarefaction), `metap` (>= 1.11, p-value combination)
 
-**LLM**: `tidyprompt` (from GitHub: KennispuntTwente/tidyprompt), `callr`
+**LLM**: `tidyprompt` (>= 0.5.0, from GitHub: KennispuntTwente/tidyprompt), `callr`
 
-**Remotes**: `plotthis`, `GiottoClass`, `GiottoData`, `tidyprompt` installed from GitHub via `Remotes:` field
+**Remotes**: `plotthis` (pwwang/plotthis), `BorchLab/scRepertoire@v2.7.3`, `BorchLab/immApex@1.4.0`, `GiottoClass`, `GiottoData`, `tidyprompt` installed from GitHub via `Remotes:` field
 
 ## Common Pitfalls
 
 1. **Don't implement plots**: Call `plotthis::*Plot()`, don't reinvent visualization logic
-2. **Version constraints**: `scRepertoire` is pinned to v2.7.3 -- the newest release that still supports R 4.4. Do not bump to 2.9.1: it requires `immApex >= 1.7.1`, and every immApex from 1.5.x on Imports `immReferent`, which declares `R (>= 4.5.0)`. immApex stays at 1.4.0, the last release without immReferent. Internal helpers are resolved by name at runtime (`R/screp-compat.R`), so older installs such as v2.2.1 keep working and a future bump past 2.9.1 needs no code change. `ggVennDiagram >= 1.5.0`
+2. **Version constraints**: `DESCRIPTION` requires `R (>= 4.5.0)` and `scRepertoire (>= 2.7.3)`, with `Remotes:` pinning `BorchLab/scRepertoire@v2.7.3` and `BorchLab/immApex@1.4.0` for local/dev installs. CI runs a matrix over `scRepertoire` 2.7.3 and 2.9.1; for 2.9.1 the workflow installs `BorchLab/immReferent@v0.99.7` and `BorchLab/immApex@1.7.1` from GitHub (Bioc 3.22 for R 4.5 ships neither) and pins BH to 1.90.0-1. Internal helpers are resolved by name at runtime (`R/screp-compat.R`), so older installs such as v2.2.1 keep working and versions 2.7.3–2.9.1 need no code change. `ggVennDiagram >= 1.5.0`
 3. **Lazy data**: `LazyData: true` with `xz` compression for included datasets (`data/*.rda`)
 4. **Clone selector scope**: Selectors evaluate in caller environment - use `rlang::caller_env()` carefully
 5. **Spatial coords**: Always check platform-specific coordinate naming (x/y vs imagerow/imagecol)

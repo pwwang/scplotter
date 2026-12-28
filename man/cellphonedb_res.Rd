@@ -4,7 +4,21 @@
 \alias{cellphonedb_res}
 \title{A toy example of CellPhoneDB output from LIANA}
 \format{
-A \code{data.frame} with 10 rows and 6 columns
+A \code{data.frame} with 437 rows and 12 columns:
+\describe{
+\item{\code{ligand}}{Character. Ligand gene symbol.}
+\item{\code{ligand_complex}}{Character. Ligand complex name.}
+\item{\code{ligand_means}}{Numeric. Mean expression of the ligand in the source cluster.}
+\item{\code{ligand_props}}{Numeric. Proportion of cells expressing the ligand in the source cluster.}
+\item{\code{receptor}}{Character. Receptor gene symbol.}
+\item{\code{receptor_complex}}{Character. Receptor complex name.}
+\item{\code{receptor_means}}{Numeric. Mean expression of the receptor in the target cluster.}
+\item{\code{receptor_props}}{Numeric. Proportion of cells expressing the receptor in the target cluster.}
+\item{\code{source}}{Character. Source cell cluster.}
+\item{\code{target}}{Character. Target cell cluster.}
+\item{\code{lr_means}}{Numeric. Mean expression of the ligand-receptor interaction.}
+\item{\code{cellphone_pvals}}{Numeric. CellPhoneDB p-value.}
+}
 }
 \source{
 \url{https://liana-py.readthedocs.io/en/latest/notebooks/basic_usage.html#Tileplot}
