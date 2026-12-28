@@ -1004,8 +1004,10 @@ FeatureStatPlot.H5File <- function(
             stop("[FeatureStatPlot] The object does not have reduction:", reduction)
         }
 
+        obsm <- h5_obsm_slice(object, reduction, dims = dims, col_names = TRUE)
+        dims <- obsm$dims
         data <- cbind(
-            t(object[["obsm"]][[reduction]]$read()),
+            obsm$data,
             h5group_to_dataframe(object[["obs"]]),
             assay_data
         )
