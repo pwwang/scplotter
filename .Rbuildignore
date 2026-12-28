@@ -24,3 +24,4 @@
 ^vignettes/articles$
 ^\.env$
 ^SKILL\.md$
+^benchmarks$

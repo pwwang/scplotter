@@ -165,27 +165,60 @@ test_that("optional dependency guards fire in MarkersPlot(), SCPlotterChat, and 
         screp_subset(structure(list(), class = "Seurat"), "a == 1"),
         "tidyseurat"
     )
-    fake_h5_no_shape <- structure(
-        list(data = 1, indices = 0, indptr = c(0, 1)),
-        class = "H5Group"
-    )
-    expect_guarded(
-        h5group_to_matrix(fake_h5_no_shape),
-        "hdf5r"
-    )
-    fake_h5_with_shape <- structure(
-        list(
-            data = list(read = function() 1),
-            indices = list(read = function() 0),
-            indptr = list(read = function() c(0, 1)),
-            shape = list(read = function() c(1, 1))
-        ),
-        class = "H5Group"
-    )
-    expect_guarded(
-        h5group_to_matrix(fake_h5_with_shape),
-        "Matrix"
-    )
+    # Build H5Group objects for the h5group_to_matrix() guards. When hdf5r is
+    # installed, use real H5Group objects from a temporary HDF5 file: a list-based
+    # fake with class "H5Group" hits hdf5r's names.H5Group S3 method once hdf5r
+    # is loaded (e.g. by an earlier test file) and fails with "attempt to apply
+    # non-function" before any guard is reached.
+    if (requireNamespace("hdf5r", quietly = TRUE)) {
+        tf <- tempfile(fileext = ".h5")
+        h5 <- hdf5r::H5File$new(tf, mode = "w")
+        on.exit({
+            try(h5$close_all(), silent = TRUE)
+            unlink(tf)
+        }, add = TRUE)
+
+        h5_no_shape <- h5$create_group("no_shape")
+        h5_no_shape$create_dataset("data", robj = 1)
+        h5_no_shape$create_dataset("indices", robj = 0L)
+        h5_no_shape$create_dataset("indptr", robj = c(0L, 1L))
+        expect_guarded(
+            h5group_to_matrix(h5_no_shape),
+            "hdf5r"
+        )
+
+        h5_with_shape <- h5$create_group("with_shape")
+        h5_with_shape$create_dataset("data", robj = 1)
+        h5_with_shape$create_dataset("indices", robj = 0L)
+        h5_with_shape$create_dataset("indptr", robj = c(0L, 1L))
+        h5_with_shape$create_dataset("shape", robj = c(1L, 1L))
+        expect_guarded(
+            h5group_to_matrix(h5_with_shape),
+            "Matrix"
+        )
+    } else {
+        fake_h5_no_shape <- structure(
+            list(data = 1, indices = 0, indptr = c(0, 1)),
+            class = "H5Group"
+        )
+        expect_guarded(
+            h5group_to_matrix(fake_h5_no_shape),
+            "hdf5r"
+        )
+        fake_h5_with_shape <- structure(
+            list(
+                data = list(read = function() 1),
+                indices = list(read = function() 0),
+                indptr = list(read = function() c(0, 1)),
+                shape = list(read = function() c(1, 1))
+            ),
+            class = "H5Group"
+        )
+        expect_guarded(
+            h5group_to_matrix(fake_h5_with_shape),
+            "Matrix"
+        )
+    }
 })
 
 test_that("DESCRIPTION Suggests declares all optional packages used in R/", {
