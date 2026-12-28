@@ -39,10 +39,17 @@
 ) {
     pos_only <- match.arg(pos_only)
     unlisted_features <- unname(unlist(features))
-    if (pos_only == "all") {
-        data <- data[rowSums(data[, unlisted_features, drop = FALSE] > 0) == length(unlisted_features), , drop = FALSE]
-    } else if (pos_only == "any") {
-        data <- data[rowSums(data[, unlisted_features, drop = FALSE] > 0) > 0, , drop = FALSE]
+    if (pos_only != "no") {
+        # NA values are not > 0; ignore them when counting positive features so
+        # they can neither drop a qualifying row nor inject a phantom all-NA row
+        # through NA logical indexing (INV-2).
+        n_pos <- rowSums(data[, unlisted_features, drop = FALSE] > 0, na.rm = TRUE)
+        keep <- if (pos_only == "all") {
+            n_pos == length(unlisted_features)
+        } else {
+            n_pos > 0
+        }
+        data <- data[!is.na(keep) & keep, , drop = FALSE]
     }
     if (should_shrink) {
         dims <- if (is.null(dims)) NULL else colnames(data)[dims]
