@@ -93,5 +93,12 @@
 #' ClustreePlot(ifnb_sub, prefix = "RNA_snn_res.")
 #' }
 ClustreePlot <- function(object, ...) {
-    plotthis::ClustreePlot(object@meta.data, ...)
+    meta <- if (is.data.frame(object)) {
+        object
+    } else if (inherits(object, "Seurat")) {
+        object@meta.data
+    } else {
+        stop("[ClustreePlot] 'object' must be a Seurat object or a data.frame.", call. = FALSE)
+    }
+    plotthis::ClustreePlot(meta, ...)
 }
