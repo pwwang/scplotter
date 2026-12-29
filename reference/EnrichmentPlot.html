@@ -383,7 +383,7 @@ detected significance column (<code>sig_metric</code>).</p></dd>
 <dd><p>Character. A row-level predicate evaluated with
 <code><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">dplyr::filter()</a></code> after ordering, per
 <code>split_by</code>/<code>group_by</code>/<code>facet_by</code> group. It may reference any
-column plus <code>row_number()</code>, <code>n()</code>, <code>.row_number</code>,
+column plus <code><a href="https://dplyr.tidyverse.org/reference/row_number.html" class="external-link">row_number()</a></code>, <code><a href="https://dplyr.tidyverse.org/reference/context.html" class="external-link">n()</a></code>, <code>.row_number</code>,
 <code>.n_rows</code>, and <code>.term_rank</code>. For example,
 <code>"row_number() &lt;= 2"</code> keeps two rows per group,
 <code>".row_number &lt;= 2"</code> keeps two rows overall, and
@@ -522,18 +522,18 @@ comma-separated list of <code><a href="https://dplyr.tidyverse.org/reference/arr
 expressions. A bare column name is ordered ascending when it is a p-value
 column (<code>pvalue</code>, <code>p.adjust</code>, <code>qvalue</code>), enrichR's
 <code>P.value</code>/<code>Adjusted.P.value</code>, or <code>Rank</code>, and descending
-otherwise; wrap it in <code>desc()</code> (or use any other expression
-<code>arrange()</code> accepts) to control the direction explicitly. So
+otherwise; wrap it in <code><a href="https://dplyr.tidyverse.org/reference/desc.html" class="external-link">desc()</a></code> (or use any other expression
+<code><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange()</a></code> accepts) to control the direction explicitly. So
 <code>metric = "zScore", sig_metric = "qvalue"</code> ranks rows by <code>qvalue</code>
 unless <code>order_by</code> says otherwise. Two deterministic tie-breakers are
 appended when the user did not name them: the fill metric (descending) and
-<code>Description</code> (ascending). This makes <code>row_number()</code> stable.</p>
+<code>Description</code> (ascending). This makes <code><a href="https://dplyr.tidyverse.org/reference/row_number.html" class="external-link">row_number()</a></code> stable.</p>
 <p>Selection then happens in one of two ways:</p><ol><li><p><code>select</code>, if given, keeps the rows where the predicate is
 <code>TRUE</code>. It replaces <code>top_term</code>.</p></li>
 <li><p>Otherwise <code>top_term</code> keeps the first <code>top_term</code> rows.</p></li>
 </ol><p>The predicate in <code>select</code> is evaluated per group, where a group is one
 combination of <code>split_by</code>, <code>group_by</code>, and <code>facet_by</code> levels.
-Inside it, <code>row_number()</code> counts rows within the group and <code>n()</code> is
+Inside it, <code><a href="https://dplyr.tidyverse.org/reference/row_number.html" class="external-link">row_number()</a></code> counts rows within the group and <code><a href="https://dplyr.tidyverse.org/reference/context.html" class="external-link">n()</a></code> is
 the group size. The package-supplied columns <code>.row_number</code> and
 <code>.n_rows</code> count across the whole table instead, so
 <code>select = ".row_number &lt;= 2"</code> keeps two rows overall while
