@@ -5,7 +5,7 @@ enrich_example$Group <- sample(LETTERS[1:3], nrow(enrich_example), replace = TRU
 test_that("heatmap colors by one metric and marks by another", {
     p <- EnrichmentPlot(
         enrich_example, plot_type = "heatmap", group_by = "Group",
-        metric = "zScore:p.adjust", cutoff = 0.05
+        metric = "zScore", sig_metric = "p.adjust", cutoff = 0.05
     )
     expect_s3_class(p, "ggplot")
 })
@@ -21,17 +21,17 @@ test_that("heatmap with a single metric keeps the old behavior", {
 test_that("dot and lollipop grey out by the significance metric", {
     p <- EnrichmentPlot(
         enrich_example, plot_type = "dot",
-        metric = "zScore:p.adjust", cutoff = 0.05
+        metric = "zScore", sig_metric = "p.adjust", cutoff = 0.05
     )
     expect_s3_class(p, "ggplot")
     p <- EnrichmentPlot(
         enrich_example, plot_type = "lollipop",
-        metric = "zScore:p.adjust", cutoff = 0.05
+        metric = "zScore", sig_metric = "p.adjust", cutoff = 0.05
     )
     expect_s3_class(p, "ggplot")
     p <- EnrichmentPlot(
         enrich_example, plot_type = "comparison", group_by = "Group",
-        metric = "zScore:p.adjust", cutoff = 0.05
+        metric = "zScore", sig_metric = "p.adjust", cutoff = 0.05
     )
     expect_s3_class(p, "ggplot")
 })
@@ -56,7 +56,7 @@ test_that("cutoff marks passing cells without hiding terms that never pass", {
         .package = "scplotter"
     )
     EnrichmentPlot(d, plot_type = "heatmap", group_by = "Group",
-        metric = "zScore:p.adjust", cutoff = 0.05, top_term = 10)
+        metric = "zScore", sig_metric = "p.adjust", cutoff = 0.05, top_term = 10)
 
     # cutoff marks cells only: every term is displayed, including the one that
     # fails everywhere
@@ -91,16 +91,16 @@ test_that("dot and lollipop keep insignificant terms", {
         },
         .package = "scplotter"
     )
-    EnrichmentPlot(d, plot_type = "dot", metric = "zScore:p.adjust", cutoff = 0.05)
+    EnrichmentPlot(d, plot_type = "dot", metric = "zScore", sig_metric = "p.adjust", cutoff = 0.05)
     expect_setequal(as.character(captured$Description), paste0("Term", 1:3))
 
-    EnrichmentPlot(d, plot_type = "lollipop", metric = "zScore:p.adjust", cutoff = 0.05)
+    EnrichmentPlot(d, plot_type = "lollipop", metric = "zScore", sig_metric = "p.adjust", cutoff = 0.05)
     expect_setequal(as.character(captured$Description), paste0("Term", 1:3))
 })
 
 test_that("bar skips the cutoff line when the metrics differ", {
     expect_warning(
-        p <- EnrichmentPlot(enrich_example, plot_type = "bar", metric = "zScore:p.adjust", cutoff = 0.05),
+        p <- EnrichmentPlot(enrich_example, plot_type = "bar", metric = "zScore", sig_metric = "p.adjust", cutoff = 0.05),
         "No cutoff line is drawn"
     )
     expect_s3_class(p, "ggplot")
@@ -126,7 +126,7 @@ test_that("heatmap marks are looked up by cell name, not display position", {
         .package = "scplotter"
     )
     EnrichmentPlot(d, plot_type = "heatmap", group_by = "Group",
-        metric = "zScore:p.adjust", cutoff = 0.05, top_term = 10)
+        metric = "zScore", sig_metric = "p.adjust", cutoff = 0.05, top_term = 10)
 
     label <- captured$label
     mark <- function(rname, cname) {
@@ -460,9 +460,13 @@ test_that("invalid metrics are rejected", {
         EnrichmentPlot(enrich_example, plot_type = "heatmap", group_by = "Group", metric = "zScore:p.adjust:qvalue"),
         "must be 'column' or 'column:column'"
     )
-    expect_error(
-        EnrichmentPlot(enrich_example, plot_type = "heatmap", group_by = "Group", metric = "zScore:not_a_column"),
-        "not found in data"
+    # the deprecated two-part form warns before rejecting an unknown column
+    expect_warning(
+        expect_error(
+            EnrichmentPlot(enrich_example, plot_type = "heatmap", group_by = "Group", metric = "zScore:not_a_column"),
+            "not found in data"
+        ),
+        "deprecated"
     )
 })
 
@@ -532,7 +536,7 @@ test_that("a cross-split heatmap only marks cells that have data", {
     )
     EnrichmentPlot(
         d, plot_type = "heatmap", group_by = "Group",
-        columns_split_by = "Part", metric = "zScore:p.adjust", cutoff = 0.05
+        columns_split_by = "Part", metric = "zScore", sig_metric = "p.adjust", cutoff = 0.05
     )
     lab <- captured$label
     # plotthis names the columns "<split level> // <group>"
@@ -566,8 +570,9 @@ test_that("the significance column defaults to p.adjust for both input formats",
         -log10(c(1e-3, 0.4))
     )
 
-    # a single metric is exactly "<column>:p.adjust"
-    EnrichmentPlot(cp, plot_type = "heatmap", group_by = "Group", metric = "zScore:p.adjust")
+    # an explicit sig_metric matches the implicit p.adjust default
+    EnrichmentPlot(cp, plot_type = "heatmap", group_by = "Group",
+        metric = "zScore", sig_metric = "p.adjust")
     expect_equal(captured$data$.sig_metric, implicit$.sig_metric)
     expect_equal(captured$data$.metric, implicit$.metric)
 
@@ -584,7 +589,7 @@ test_that("the significance column defaults to p.adjust for both input formats",
     )
 })
 
-test_that("a single metric marks the same cells as 'column:p.adjust'", {
+test_that("a single metric marks the same cells as an explicit sig_metric", {
     d <- data.frame(
         Description = rep(c("T1", "T2", "T3"), each = 2),
         Group       = rep(c("A", "B"), times = 3),
@@ -603,13 +608,13 @@ test_that("a single metric marks the same cells as 'column:p.adjust'", {
         },
         .package = "scplotter"
     )
-    run <- function(metric) {
+    run <- function(metric, ...) {
         EnrichmentPlot(d, plot_type = "heatmap", group_by = "Group",
-            metric = metric, cutoff = 0.05, top_term = 10)
+            metric = metric, cutoff = 0.05, top_term = 10, ...)
         captured[[length(captured)]]
     }
     implicit <- run("zScore")
-    explicit <- run("zScore:p.adjust")
+    explicit <- run("zScore", sig_metric = "p.adjust")
 
     expect_equal(implicit$data, explicit$data)
     for (rname in c("T1", "T2", "T3")) {

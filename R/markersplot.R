@@ -670,7 +670,7 @@ MarkersPlot <- function(
             sig_mat <- tidyr::pivot_wider(
                 markers,
                 id_cols = !!sym("gene"),
-                names_from = each_1,
+                names_from = all_of(each_1),
                 values_from = !!rlang::sym(pcol),
                 values_fill = 1,
                 values_fn = combine_p
@@ -741,7 +741,7 @@ MarkersPlot <- function(
             ds_mat <- tidyr::pivot_wider(
                 markers,
                 id_cols = !!sym("gene"),
-                names_from = each_1,
+                names_from = all_of(each_1),
                 values_from = "neg_log10_p"
             )
             ds_mat <- as.data.frame(ds_mat)
