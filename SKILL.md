@@ -5,7 +5,7 @@ description: Publication-quality single-cell RNA-seq, TCR/BCR immune-repertoire,
 
 # scplotter
 
-`scplotter` 0.10.1 (R >= 4.5.0, GPL-3.0; <https://github.com/pwwang/scplotter>, docs <https://pwwang.github.io/scplotter/>) creates publication-quality plots for single-cell RNA-seq, TCR/BCR repertoires, spatial transcriptomics, cell-cell communication, and enrichment analyses.
+`scplotter` 0.11.0 (R >= 4.5.0, GPL-3.0; <https://github.com/pwwang/scplotter>, docs <https://pwwang.github.io/scplotter/>) creates publication-quality plots for single-cell RNA-seq, TCR/BCR repertoires, spatial transcriptomics, cell-cell communication, and enrichment analyses.
 
 Plot functions extract embeddings, metadata, and expression from `Seurat`, `giotto`, `.h5ad` (`H5File` or path), or `data.frame` objects, then delegate rendering to [`plotthis`](https://github.com/pwwang/plotthis). Styling arguments (`palette`, `palcolor`, `theme`, `theme_args`, `legend.position`, `legend.direction`, `title`, `subtitle`, `xlab`, `ylab`, `split_by`, `facet_by`, `combine`, `nrow`, `ncol`, ...) are forwarded through `...` to the underlying plotthis function. Every function returns a `ggplot` object (or a list when `combine = FALSE`), so plots can be printed, saved with `ggplot2::ggsave()`, or combined with `patchwork`.
 

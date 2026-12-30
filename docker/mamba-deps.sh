@@ -11,7 +11,7 @@ PREFIX="$MAMBA_ROOT_PREFIX/envs/$ENV_NAME"
 #    conda-forge, bioconda and pwwang.
 micromamba create -y -n "$ENV_NAME" --override-channels \
   -c conda-forge -c bioconda -c pwwang \
-  r-base=4.5 r-scplotter=0.10.1 \
+  r-base=4.5 r-scplotter=0.11.0 \
   r-callr r-seuratobject r-gridgraphics "r-metap>=1.12" r-seurat r-tidyprompt \
   bioconductor-complexheatmap r-testthat r-data.table r-matrix \
   r-ggalluvial r-ggforce r-ggpubr r-ggraph r-ggridges r-ggupset \

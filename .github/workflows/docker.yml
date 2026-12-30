@@ -27,7 +27,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
-      IMAGE_NAME: pwwang/scplotter
+      IMAGE_NAME: justold/scplotter
     steps:
       - uses: actions/checkout@v7
 
