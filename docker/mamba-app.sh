@@ -2,65 +2,20 @@
 set -euo pipefail
 
 export MAMBA_ROOT_PREFIX=/opt/conda
-ENV_NAME=scplotter
-PREFIX="$MAMBA_ROOT_PREFIX/envs/$ENV_NAME"
-
-# 1) Binary conda env: R 4.5 (ABI of the pwwang r-scplotter build) + r-scplotter
-#    + all DESCRIPTION dependencies we ship + Jupyter with the R kernel.
-#    Everything resolves as prebuilt packages from conda-forge, bioconda and
-#    pwwang; pwwang::r-scplotter also sets the core dependency closure.
-micromamba create -y -n "$ENV_NAME" --override-channels \
-  -c conda-forge -c bioconda -c pwwang \
-  r-base=4.5 r-scplotter=0.10.1 \
-  r-callr r-seuratobject r-gridgraphics "r-metap>=1.12" r-seurat r-tidyprompt \
-  bioconductor-complexheatmap r-testthat r-data.table r-matrix \
-  r-ggalluvial r-ggforce r-ggpubr r-ggraph r-ggridges r-ggupset \
-  r-ggwordcloud r-ggvenndiagram r-hexbin r-igraph r-clustree r-concaveman \
-  r-scattermore r-inext r-tidygraph r-knitr r-rmarkdown r-terra r-hdf5r \
-  r-proxyc r-metr r-plotly r-tidyseurat r-gglogger \
-  r-dbscan r-deldir r-matrixstats r-checkmate r-gtools r-progressr r-r.utils \
-  r-reticulate r-s7 r-httr2 r-glue r-cli r-magrittr r-lifecycle r-rprojroot \
-  jupyterlab notebook r-irkernel
-
+PREFIX="$MAMBA_ROOT_PREFIX/envs/scplotter"
 export PATH="$PREFIX/bin:$PATH"
 export PROJ_DATA="$PREFIX/share/proj"
 export GDAL_DATA="$PREFIX/share/gdal"
 export GDAL_DRIVER_PATH="$PREFIX/lib/gdalplugins"
 export CPL_ZIP_ENCODING=UTF-8
 
-# 2) Install the current scplotter source over the conda build (same 0.10.1
-#    version, current master code).
-cp -a /src /tmp/scplotter-src
+# 1) Install the application source on top of the dependency stage.
 R CMD INSTALL --no-multiarch /tmp/scplotter-src
 rm -rf /tmp/scplotter-src
 
-# 3) GitHub-only pure-R packages: tidyprompt 0.5.0 (the pwwang conda build is
-#    0.0.1) and the Giotto packages (Suggests for spatial support).
-python3 - <<'PY'
-import os, urllib.request
-
-os.makedirs("/tmp/rpkgs", exist_ok=True)
-urls = {
-    "tidyprompt": "https://github.com/KennispuntTwente/tidyprompt/archive/HEAD.tar.gz",
-    "GiottoUtils": "https://github.com/giotto-suite/GiottoUtils/archive/HEAD.tar.gz",
-    "GiottoClass": "https://github.com/giotto-suite/GiottoClass/archive/HEAD.tar.gz",
-    "GiottoData": "https://github.com/giotto-suite/GiottoData/archive/HEAD.tar.gz",
-}
-for name, url in urls.items():
-    urllib.request.urlretrieve(url, f"/tmp/rpkgs/{name}.tar.gz")
-    print("downloaded", name)
-PY
-
-for pkg in tidyprompt GiottoUtils GiottoClass GiottoData; do
-  R CMD INSTALL "/tmp/rpkgs/$pkg.tar.gz"
-done
-rm -rf /tmp/rpkgs
-
-# 4) Register the R kernel and configure Jupyter to serve /notebooks and open
-#    the example notebook on launch.
-Rscript -e 'exit <- IRkernel::installspec(name = "ir", displayname = "R", user = FALSE); if (exit != 0) stop("IRkernel::installspec failed")'
-
-mkdir -p /etc/jupyter "$PREFIX/etc/jupyter" /notebooks
+# 2) Configure Jupyter to serve /notebooks and open the example notebook.
+#    /notebooks/example.ipynb is copied by the Dockerfile.
+mkdir -p /etc/jupyter "$PREFIX/etc/jupyter"
 cat > /etc/jupyter/jupyter_server_config.py <<'EOF'
 # Notebook 7 / JupyterLab read ServerApp settings: listen on all interfaces,
 # accept root and disable the token so the server works from the container.
@@ -75,9 +30,8 @@ c.IdentityProvider.token = ""
 c.JupyterNotebookApp.default_url = "/notebooks/example.ipynb"
 EOF
 cp /etc/jupyter/jupyter_server_config.py "$PREFIX/etc/jupyter/jupyter_server_config.py"
-cp /src/docker/example.ipynb /notebooks/example.ipynb
 
-# 5) Preload scplotter in interactive R sessions (the entrypoint starts R).
+# 3) Preload scplotter in interactive R sessions (the entrypoint starts R).
 R_HOME_DIR="$(R RHOME)"
 mkdir -p "$R_HOME_DIR/etc"
 cat >> "$R_HOME_DIR/etc/Rprofile.site" <<'EOF'
@@ -88,11 +42,7 @@ if (interactive()) {
 }
 EOF
 
-# 6) Clean caches and temporary files in the same layer.
-micromamba clean -a -y >/dev/null
-rm -rf /tmp/* /root/.cache /root/.conda/pkgs /opt/conda/pkgs
-
-# 7) Smoke tests after cleanup.
+# 4) Smoke tests after installing the application.
 Rscript - <<'EOF'
 d <- read.dcf(file.path(find.package("scplotter"), "DESCRIPTION"))
 fields <- intersect(c("Depends", "Imports", "Suggests"), colnames(d))

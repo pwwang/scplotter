@@ -1,9 +1,11 @@
 # syntax=docker/dockerfile:1
 
-FROM mambaorg/micromamba:2-ubuntu24.04
+# Stage 1: dependencies only.
+# It copies only docker/mamba-deps.sh, never the scplotter source files, so
+# source changes keep this stage cached and are not rebuilt.
+FROM mambaorg/micromamba:2-ubuntu24.04 AS scplotter-deps
 
 USER root
-ARG DEBIAN_FRONTEND=noninteractive
 
 ENV MAMBA_ROOT_PREFIX=/opt/conda
 ENV PATH=/opt/conda/envs/scplotter/bin:/opt/conda/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
@@ -14,18 +16,30 @@ ENV GDAL_DATA=/opt/conda/envs/scplotter/share/gdal
 ENV GDAL_DRIVER_PATH=/opt/conda/envs/scplotter/lib/gdalplugins
 ENV CPL_ZIP_ENCODING=UTF-8
 
-# Single layer: micromamba env (R 4.5 + scplotter + DESCRIPTION deps + Jupyter
-# + R kernel), current scplotter and pure-R GitHub packages, Jupyter config,
-# example notebook, entrypoint preload, cleanup and smoke tests.
-RUN --mount=type=bind,source=.,target=/src bash /src/docker/mamba-build.sh
+COPY docker/mamba-deps.sh /opt/scplotter/mamba-deps.sh
+RUN bash /opt/scplotter/mamba-deps.sh
 
-# The entrypoint starts R by default (scplotter is preloaded in interactive
-# sessions via Rprofile.site); pass a command to replace the default, e.g.
-# `bash` or `jupyter notebook`.
+# Stage 2: the application, built on the cached dependency stage.
+# Only source files and runtime assets are added here; R CMD INSTALL and the
+# smoke tests rerun when these files change.
+FROM scplotter-deps AS scplotter
+
+USER root
+
+COPY DESCRIPTION NAMESPACE /tmp/scplotter-src/
+COPY R /tmp/scplotter-src/R
+COPY data /tmp/scplotter-src/data
+COPY inst /tmp/scplotter-src/inst
+COPY man /tmp/scplotter-src/man
+
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
-RUN chmod 0755 /usr/local/bin/entrypoint.sh
+COPY docker/example.ipynb /notebooks/example.ipynb
+COPY docker/mamba-app.sh /tmp/mamba-app.sh
 
-# Jupyter Notebook / Lab port
+RUN chmod 0755 /usr/local/bin/entrypoint.sh /tmp/mamba-app.sh \
+    && bash /tmp/mamba-app.sh \
+    && rm -f /tmp/mamba-app.sh
+
 EXPOSE 8888
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
