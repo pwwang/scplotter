@@ -1,0 +1,16 @@
+.git
+.github
+.env
+docs
+pkgdown
+notebooks
+benchmarks
+tests
+vignettes
+conda
+tools
+Rplots.pdf
+test.ipynb
+Makefile
+SKILL.md
+*.tar.gz
