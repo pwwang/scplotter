@@ -40,6 +40,7 @@
 <li><a class="dropdown-item" href="../articles/Visualizing_data_with_LLMs.html">Visualizing data with LLMs</a></li>
     <li><a class="dropdown-item" href="../articles/Working_with_anndata_h5ad_files.html">Working with anndata (.h5ad) files</a></li>
     <li><a class="dropdown-item" href="../articles/Knowing_your_spatial_data_and_visualization.html">Knowing your spatial data and visualization</a></li>
+    <li><a class="dropdown-item" href="../articles/Docker_and_Conda.html">Using scplotter with Conda and Docker</a></li>
   </ul>
 </li>
 <li class="nav-item dropdown">
@@ -3797,10 +3798,10 @@ print the prompt and the response from the LLM.</p>
 <span><span class="co">#&gt; target, character, 0, 1,  5, 28,  0, 10,  0, NA, NA, NA, NA, NA, NA, NA, NA</span></span></code></pre>
 <pre><code><span><span class="co">#&gt; <span style="font-weight: bold;">--- Receiving response from LLM provider: ---</span></span></span></code></pre>
 <pre><code><span><span class="co">#&gt; ```r</span></span>
-<span><span class="co">#&gt; CCCPlot(data = cellphonedb_res)</span></span>
+<span><span class="co">#&gt; CCCPlot(cellphonedb_res, plot_type = "dot", method = "aggregation", magnitude = "lr_means", specificity = "cellphone_pvals")</span></span>
 <span><span class="co">#&gt; ```</span></span></code></pre>
 <pre><code><span><span class="co">#&gt; Code ran:</span></span>
-<span><span class="co">#&gt; CCCPlot(data = cellphonedb_res)</span></span></code></pre>
+<span><span class="co">#&gt; CCCPlot(cellphonedb_res, plot_type = "dot", method = "aggregation", magnitude = "lr_means", specificity = "cellphone_pvals")</span></span></code></pre>
 <p><img src="Visualizing_data_with_LLMs_files/figure-html/unnamed-chunk-10-1.png" class="r-plt" alt="" width="672"></p>
 <p>To only debug a single conversation, you can set <code>verbose</code>
 to <code>TRUE</code> in the <code>ask()</code> method.</p>
@@ -4657,7 +4658,7 @@ to <code>TRUE</code> in the <code>ask()</code> method.</p>
 <span><span class="co">#&gt; - scRepertoire::contig_list: A List of Eight Single-cell TCR Sequencing Runs.</span></span>
 <span><span class="co">#&gt; - scRepertoire::scRep_example: A Seurat Object of 500 Single T cells,</span></span>
 <span><span class="co">#&gt; <span style="font-weight: bold;">--- Receiving response from LLM provider: ---</span></span></span>
-<span><span class="co">#&gt; scplotter::cellphonedb_res</span></span>
+<span><span class="co">#&gt; cellphonedb_res</span></span>
 <span><span class="co">#&gt; Data object identified:  scplotter::cellphonedb_res</span></span>
 <span><span class="co">#&gt; <span style="font-weight: bold;">--- Sending request to LLM provider (~deepseek/deepseek-v4-flash-latest): ---</span></span></span></code></pre></div>
 <pre><code><span><span class="co">#&gt; Objective: Generate the R code to run the specified tool using the specified data object based on the user's request and the provided tool information.</span></span>

@@ -2,6 +2,8 @@
 
 ### All vignettes
 
+- [Using scplotter with Conda and
+  Docker](https://pwwang.github.io/scplotter/articles/Docker_and_Conda.md):
 - [Use scplotter with Giotto CODEX
   data](https://pwwang.github.io/scplotter/articles/Giotto_CODEX.md):
 - [Use scplotter with Giotto Nanostring CosMx data (human
