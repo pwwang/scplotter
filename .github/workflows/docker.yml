@@ -69,3 +69,7 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           push: ${{ steps.meta.outputs.push == 'true' }}
           provenance: false
+          # Reuse the scplotter-deps stage layers across runs; later pushes
+          # then upload only new final-stage layers.
+          cache-from: type=gha,scope=scplotter
+          cache-to: type=gha,mode=max,scope=scplotter
