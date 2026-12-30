@@ -19,6 +19,8 @@ navbar:
           href: articles/Working_with_anndata_h5ad_files.html
         - text: "Knowing your spatial data and visualization"
           href: articles/Knowing_your_spatial_data_and_visualization.html
+        - text: "Using scplotter with Conda and Docker"
+          href: articles/Docker_and_Conda.html
     spatial-examples:
       text: "Spatial Examples"
       menu:
