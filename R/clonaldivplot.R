@@ -185,6 +185,7 @@ ClonalDiversity <- function(
 #' @importFrom tidyr separate
 #' @importFrom plotthis BarPlot BoxPlot ViolinPlot
 #' @examples
+#' \donttest{
 #' set.seed(8525)
 #' data(contig_list, package = "scRepertoire")
 #' data <- scRepertoire::combineTCR(contig_list,
@@ -208,6 +209,7 @@ ClonalDiversity <- function(
 #'   method = "inv.simpson", add_box = TRUE)
 #' ClonalDiversityPlot(data, group_by = "Type", plot_type = "violin",
 #'   method = "d50", add_box = TRUE)
+#' }
 ClonalDiversityPlot <- function(
     data, clone_call = "gene", chain = "both",
     method = c("shannon", "gini.coeff", "inv.simpson", "norm.entropy", "gini.simpson", "chao1", "ACE", "d50", "dXX"),
