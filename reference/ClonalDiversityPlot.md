@@ -182,6 +182,7 @@ The `method` parameter selects the diversity metric:
 ## Examples
 
 ``` r
+# \donttest{
 set.seed(8525)
 data(contig_list, package = "scRepertoire")
 data <- scRepertoire::combineTCR(contig_list,
@@ -211,4 +212,6 @@ ClonalDiversityPlot(data, group_by = "Type", plot_type = "violin",
 
 ClonalDiversityPlot(data, group_by = "Type", plot_type = "violin",
   method = "d50", add_box = TRUE)
+
+# }
 ```
