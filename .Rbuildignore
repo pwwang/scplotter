@@ -25,3 +25,6 @@
 ^\.env$
 ^SKILL\.md$
 ^benchmarks$
+^Dockerfile$
+^docker$
+^\.dockerignore$
