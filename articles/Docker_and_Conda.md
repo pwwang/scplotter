@@ -12,7 +12,7 @@ Jupyter Notebook/Lab with an R kernel ready to run.
 ## Conda package
 
 - **Package identifier:** `pwwang::r-scplotter` (`conda/meta.yaml`: name
-  `r-scplotter`, version `0.10.1`, build `1`, license `GPL-3`).
+  `r-scplotter`, version `0.11.0`, build `1`, license `GPL-3`).
 - **Channels:** `conda-forge`, `bioconda`, and `pwwang`.
   `conda/meta.yaml` has no `channels:` section; it pulls
   `pwwang::bioconductor-screpertoire=2.9`, `pwwang::r-plotthis`, and
@@ -71,10 +71,10 @@ conda build conda -c conda-forge -c bioconda -c pwwang
 
 - **Image identifier:** `justold/scplotter` (note:
   `.github/workflows/docker.yml` currently sets
-  `IMAGE_NAME: pwwang/scplotter`).
+  `IMAGE_NAME: pwwang/scplotter`, and the latest version is `0.11.0`).
 - **Tags:** pushing a tag matching `[0-9]*` or `v[0-9]*` builds and
   pushes `<version>` (with a leading `v` stripped) and `latest`;
-  repository tags are bare versions (latest: `0.10.1`). Pushes to
+  repository tags are bare versions (latest: `0.11.0`). Pushes to
   `master`, pull requests touching `Dockerfile`, `.dockerignore`,
   `docker/**`, or `.github/workflows/docker.yml`, and non-tag
   `workflow_dispatch` runs build `:ci` with `push=false`.
@@ -87,7 +87,7 @@ conda build conda -c conda-forge -c bioconda -c pwwang
   - `scplotter` installed from the repository source with all 49 non-R
     `DESCRIPTION` dependencies.
   - A two-stage build (`Dockerfile`): the `scplotter-deps` stage creates
-    the Conda environment (`r-scplotter=0.10.1` for dependency closure,
+    the Conda environment (`r-scplotter=0.11.0` for dependency closure,
     then removes `$PREFIX/lib/R/library/scplotter`), installs
     GitHub-only pure-R packages (`tidyprompt`, `GiottoUtils`,
     `GiottoClass`, `GiottoData`) from `HEAD.tar.gz`, registers the `ir`
@@ -136,20 +136,20 @@ Jupyter configuration is written to both
 ### Docker usage
 
 ``` bash
-# Pull a release image (replace VERSION with a published tag, e.g. 0.10.1)
-docker pull justold/scplotter:0.10.1
+# Pull a release image (replace VERSION with a published tag, e.g. 0.11.0)
+docker pull justold/scplotter:latest
 
 # Start interactive R (scplotter is preloaded)
-docker run --rm -it justold/scplotter:0.10.1
+docker run --rm -it justold/scplotter:latest
 
 # Start Jupyter Notebook on port 8888 (opens /notebooks/example.ipynb)
-docker run --rm -p 8888:8888 justold/scplotter:0.10.1 jupyter notebook --no-browser
+docker run --rm -p 8888:8888 justold/scplotter:latest jupyter notebook --no-browser
 
 # Pass an API key for SCPlotterChat
-docker run --rm -it -e OPENAI_API_KEY="$OPENAI_API_KEY" justold/scplotter:0.10.1
+docker run --rm -it -e OPENAI_API_KEY="$OPENAI_API_KEY" justold/scplotter:latest
 
 # Build the image locally
-docker build -t justold/scplotter:0.10.1 .
+docker build -t justold/scplotter:latest .
 ```
 
 Publishing through `.github/workflows/docker.yml` uses repository
@@ -166,8 +166,8 @@ on `pull_request`) and GitHub Actions buildx caching
 - `docker/mamba-deps.sh` fetches `tidyprompt`, `GiottoUtils`,
   `GiottoClass`, and `GiottoData` from `HEAD.tar.gz` rather than pinned
   tags or commits, and leaves most Conda package versions unpinned
-  beyond `r-base=4.5`, `r-scplotter=0.10.1`, and `r-metap>=1.12`.
-- `docker/mamba-deps.sh` pins `r-scplotter=0.10.1` to resolve the
+  beyond `r-base=4.5`, `r-scplotter=0.11.0`, and `r-metap>=1.12`.
+- `docker/mamba-deps.sh` pins `r-scplotter=0.11.0` to resolve the
   dependency closure; update it when releasing a new version whose
   dependencies change.
 - `.dockerignore` and `Dockerfile` exclude `tests/`, `vignettes/`,

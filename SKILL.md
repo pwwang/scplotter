@@ -1,6 +1,6 @@
 # scplotter
 
-`scplotter` 0.10.1 (R \>= 4.5.0, GPL-3.0;
+`scplotter` 0.11.0 (R \>= 4.5.0, GPL-3.0;
 <https://github.com/pwwang/scplotter>, docs
 <https://pwwang.github.io/scplotter/>) creates publication-quality plots
 for single-cell RNA-seq, TCR/BCR repertoires, spatial transcriptomics,

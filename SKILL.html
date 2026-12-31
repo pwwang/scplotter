@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">scplotter</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -59,7 +59,7 @@
 
 <div id="scplotter" class="section level1">
 
-<p><code>scplotter</code> 0.10.1 (R &gt;= 4.5.0, GPL-3.0; <a href="https://github.com/pwwang/scplotter" class="external-link uri">https://github.com/pwwang/scplotter</a>, docs <a href="https://pwwang.github.io/scplotter/" class="uri">https://pwwang.github.io/scplotter/</a>) creates publication-quality plots for single-cell RNA-seq, TCR/BCR repertoires, spatial transcriptomics, cell-cell communication, and enrichment analyses.</p>
+<p><code>scplotter</code> 0.11.0 (R &gt;= 4.5.0, GPL-3.0; <a href="https://github.com/pwwang/scplotter" class="external-link uri">https://github.com/pwwang/scplotter</a>, docs <a href="https://pwwang.github.io/scplotter/" class="uri">https://pwwang.github.io/scplotter/</a>) creates publication-quality plots for single-cell RNA-seq, TCR/BCR repertoires, spatial transcriptomics, cell-cell communication, and enrichment analyses.</p>
 <p>Plot functions extract embeddings, metadata, and expression from <code>Seurat</code>, <code>giotto</code>, <code>.h5ad</code> (<code>H5File</code> or path), or <code>data.frame</code> objects, then delegate rendering to <a href="https://github.com/pwwang/plotthis" class="external-link"><code>plotthis</code></a>. Styling arguments (<code>palette</code>, <code>palcolor</code>, <code>theme</code>, <code>theme_args</code>, <code>legend.position</code>, <code>legend.direction</code>, <code>title</code>, <code>subtitle</code>, <code>xlab</code>, <code>ylab</code>, <code>split_by</code>, <code>facet_by</code>, <code>combine</code>, <code>nrow</code>, <code>ncol</code>, …) are forwarded through <code>...</code> to the underlying plotthis function. Every function returns a <code>ggplot</code> object (or a list when <code>combine = FALSE</code>), so plots can be printed, saved with <code><a href="https://ggplot2.tidyverse.org/reference/ggsave.html" class="external-link">ggplot2::ggsave()</a></code>, or combined with <code>patchwork</code>.</p>
 <div class="section level2">
 <h2 id="when-to-use-this-skill">When to use this skill<a class="anchor" aria-label="anchor" href="#when-to-use-this-skill"></a></h2>

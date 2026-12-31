@@ -863,7 +863,7 @@ chat$ask("Generate a cell-cell communication plot for the cellphonedb_res data."
 #> 
 #> Data object identified:  scplotter::cellphonedb_res
 #> Code ran:
-#> CCCPlot(cellphonedb_res)
+#> CCCPlot(data = cellphonedb_res)
 ```
 
 ![](Visualizing_data_with_LLMs_files/figure-html/unnamed-chunk-6-1.png)
@@ -898,7 +898,7 @@ chat$ask("Add a proper title to the plot")
 # Note that the response from the LLM is simplified in the history
 chat$get_history()
 #> [1] "User: Generate a cell-cell communication plot for the cellphonedb_res data."                                                                                        
-#> [2] "Assistant: tool - CCCPlot; data - scplotter::cellphonedb_res; code - CCCPlot(cellphonedb_res)"                                                                      
+#> [2] "Assistant: tool - CCCPlot; data - scplotter::cellphonedb_res; code - CCCPlot(data = cellphonedb_res)"                                                               
 #> [3] "User: Do a heatmap instead"                                                                                                                                         
 #> [4] "Assistant: tool - CCCPlot; data - scplotter::cellphonedb_res; code - CCCPlot(cellphonedb_res, plot_type = \"heatmap\")"                                             
 #> [5] "User: Add a proper title to the plot"                                                                                                                               
@@ -1767,7 +1767,7 @@ chat$ask("Generate a cell-cell communication plot for the cellphonedb_res data."
 #> - scRepertoire::contig_list: A List of Eight Single-cell TCR Sequencing Runs.
 #> - scRepertoire::scRep_example: A Seurat Object of 500 Single T cells,
 #> --- Receiving response from LLM provider: ---
-#> cellphonedb_res
+#> scplotter::cellphonedb_res
 #> Data object identified:  scplotter::cellphonedb_res
 #> --- Sending request to LLM provider (~deepseek/deepseek-v4-flash-latest): ---
 ```
@@ -4592,7 +4592,7 @@ chat$ask("Generate a cell-cell communication plot for the cellphonedb_res data."
 #> - scRepertoire::contig_list: A List of Eight Single-cell TCR Sequencing Runs.
 #> - scRepertoire::scRep_example: A Seurat Object of 500 Single T cells,
 #> --- Receiving response from LLM provider: ---
-#> cellphonedb_res
+#> scplotter::cellphonedb_res
 #> Data object identified:  scplotter::cellphonedb_res
 #> --- Sending request to LLM provider (~deepseek/deepseek-v4-flash-latest): ---
 ```
@@ -6553,10 +6553,10 @@ chat$ask("Generate a cell-cell communication plot for the cellphonedb_res data."
     #> --- Receiving response from LLM provider: ---
 
     #> ```r
-    #> CCCPlot(cellphonedb_res)
+    #> CCCPlot(cellphonedb_res, magnitude = "lr_means", specificity = "cellphone_pvals")
     #> ```
 
     #> Code ran:
-    #> CCCPlot(cellphonedb_res)
+    #> CCCPlot(cellphonedb_res, magnitude = "lr_means", specificity = "cellphone_pvals")
 
 ![](Visualizing_data_with_LLMs_files/figure-html/unnamed-chunk-11-1.png)

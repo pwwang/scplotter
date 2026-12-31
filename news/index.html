@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">scplotter</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,6 +57,24 @@
       <small>Source: <a href="https://github.com/pwwang/scplotter/blob/master/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.11.0" id="version-0110">Version 0.11.0<a class="anchor" aria-label="anchor" href="#version-0110"></a></h2>
+<ul><li>fix: correct cellphonedb_res docs, accept data.frame in ClustreePlot, refresh copilot instructions (<a href="https://github.com/pwwang/scplotter/issues/52" class="external-link">#52</a>)</li>
+<li>fix(deps): guard metap and optional Suggests packages with install hints (<a href="https://github.com/pwwang/scplotter/issues/53" class="external-link">#53</a>)</li>
+<li>fix: fix open invariant counterexamples INV-1, INV-2, INV-3, INV-5 (<a href="https://github.com/pwwang/scplotter/issues/54" class="external-link">#54</a>)</li>
+<li>docs: add SKILL.md agent usage guide and exclude from R build (<a href="https://github.com/pwwang/scplotter/issues/55" class="external-link">#55</a>)</li>
+<li>perf: slice obsm dims on HDF5 read and subset Giotto expression before densifying (<a href="https://github.com/pwwang/scplotter/issues/56" class="external-link">#56</a>)</li>
+<li>bench: add revision scaling, complexity, cold-load, and chat evidence (<a href="https://github.com/pwwang/scplotter/issues/57" class="external-link">#57</a>)</li>
+<li>fix(tests): use real H5Group objects for h5group_to_matrix guards</li>
+<li>test: expect deprecated-metric warnings and drop tidyselect deprecation</li>
+<li>build: add micromamba Docker image and GitHub Actions workflow</li>
+<li>chore: normalize file modes for the Docker workflow and example notebook</li>
+<li>chore: exclude Docker files from R package builds</li>
+<li>build: split Dockerfile into scplotter-deps and scplotter stages</li>
+<li>ci: cache Docker buildx layers across runs</li>
+<li>docs: add Docker and Conda distributions vignette</li>
+<li>docs: add donttest for examples for ClonalDiversityPlot</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.10.1" id="version-0101">Version 0.10.1<a class="anchor" aria-label="anchor" href="#version-0101"></a></h2>
 <ul><li>fix: update documentation for magnitude aggregation functions in CCC and enrichment plots</li>

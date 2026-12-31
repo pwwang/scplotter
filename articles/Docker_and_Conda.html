@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">scplotter</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.10.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.11.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -110,7 +110,7 @@ run.</p>
 <li>
 <strong>Package identifier:</strong>
 <code>pwwang::r-scplotter</code> (<code>conda/meta.yaml</code>: name
-<code>r-scplotter</code>, version <code>0.10.1</code>, build
+<code>r-scplotter</code>, version <code>0.11.0</code>, build
 <code>1</code>, license <code>GPL-3</code>).</li>
 <li>
 <strong>Channels:</strong> <code>conda-forge</code>,
@@ -186,12 +186,13 @@ package.</li>
 <li>
 <strong>Image identifier:</strong> <code>justold/scplotter</code>
 (note: <code>.github/workflows/docker.yml</code> currently sets
-<code>IMAGE_NAME: pwwang/scplotter</code>).</li>
+<code>IMAGE_NAME: pwwang/scplotter</code>, and the latest version is
+<code>0.11.0</code>).</li>
 <li>
 <strong>Tags:</strong> pushing a tag matching <code>[0-9]*</code> or
 <code>v[0-9]*</code> builds and pushes <code>&lt;version&gt;</code>
 (with a leading <code>v</code> stripped) and <code>latest</code>;
-repository tags are bare versions (latest: <code>0.10.1</code>). Pushes
+repository tags are bare versions (latest: <code>0.11.0</code>). Pushes
 to <code>master</code>, pull requests touching <code>Dockerfile</code>,
 <code>.dockerignore</code>, <code>docker/**</code>, or
 <code>.github/workflows/docker.yml</code>, and non-tag
@@ -212,7 +213,7 @@ Conda environment at <code>/opt/conda/envs/scplotter</code>
 49 non-R <code>DESCRIPTION</code> dependencies.</li>
 <li>A two-stage build (<code>Dockerfile</code>): the
 <code>scplotter-deps</code> stage creates the Conda environment
-(<code>r-scplotter=0.10.1</code> for dependency closure, then removes
+(<code>r-scplotter=0.11.0</code> for dependency closure, then removes
 <code>$PREFIX/lib/R/library/scplotter</code>), installs GitHub-only
 pure-R packages (<code>tidyprompt</code>, <code>GiottoUtils</code>,
 <code>GiottoClass</code>, <code>GiottoData</code>) from
@@ -279,20 +280,20 @@ with: <code>ServerApp.ip = "0.0.0.0"</code>,
 <div class="section level3">
 <h3 id="docker-usage">Docker usage<a class="anchor" aria-label="anchor" href="#docker-usage"></a>
 </h3>
-<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="co"># Pull a release image (replace VERSION with a published tag, e.g. 0.10.1)</span></span>
-<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="ex">docker</span> pull justold/scplotter:0.10.1</span>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="co"># Pull a release image (replace VERSION with a published tag, e.g. 0.11.0)</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="ex">docker</span> pull justold/scplotter:latest</span>
 <span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a></span>
 <span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co"># Start interactive R (scplotter is preloaded)</span></span>
-<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">--rm</span> <span class="at">-it</span> justold/scplotter:0.10.1</span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">--rm</span> <span class="at">-it</span> justold/scplotter:latest</span>
 <span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a></span>
 <span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co"># Start Jupyter Notebook on port 8888 (opens /notebooks/example.ipynb)</span></span>
-<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">--rm</span> <span class="at">-p</span> 8888:8888 justold/scplotter:0.10.1 jupyter notebook <span class="at">--no-browser</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">--rm</span> <span class="at">-p</span> 8888:8888 justold/scplotter:latest jupyter notebook <span class="at">--no-browser</span></span>
 <span id="cb4-9"><a href="#cb4-9" tabindex="-1"></a></span>
 <span id="cb4-10"><a href="#cb4-10" tabindex="-1"></a><span class="co"># Pass an API key for SCPlotterChat</span></span>
-<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">--rm</span> <span class="at">-it</span> <span class="at">-e</span> OPENAI_API_KEY=<span class="st">"</span><span class="va">$OPENAI_API_KEY</span><span class="st">"</span> justold/scplotter:0.10.1</span>
+<span id="cb4-11"><a href="#cb4-11" tabindex="-1"></a><span class="ex">docker</span> run <span class="at">--rm</span> <span class="at">-it</span> <span class="at">-e</span> OPENAI_API_KEY=<span class="st">"</span><span class="va">$OPENAI_API_KEY</span><span class="st">"</span> justold/scplotter:latest</span>
 <span id="cb4-12"><a href="#cb4-12" tabindex="-1"></a></span>
 <span id="cb4-13"><a href="#cb4-13" tabindex="-1"></a><span class="co"># Build the image locally</span></span>
-<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="ex">docker</span> build <span class="at">-t</span> justold/scplotter:0.10.1 .</span></code></pre></div>
+<span id="cb4-14"><a href="#cb4-14" tabindex="-1"></a><span class="ex">docker</span> build <span class="at">-t</span> justold/scplotter:latest .</span></code></pre></div>
 <p>Publishing through <code>.github/workflows/docker.yml</code> uses
 repository secrets <code>DOCKERHUB_USERNAME</code> and
 <code>DOCKERHUB_PASSWORD</code> (login is skipped on
@@ -313,11 +314,11 @@ Jupyter settings.</li>
 <code>GiottoUtils</code>, <code>GiottoClass</code>, and
 <code>GiottoData</code> from <code>HEAD.tar.gz</code> rather than pinned
 tags or commits, and leaves most Conda package versions unpinned beyond
-<code>r-base=4.5</code>, <code>r-scplotter=0.10.1</code>, and
+<code>r-base=4.5</code>, <code>r-scplotter=0.11.0</code>, and
 <code>r-metap&gt;=1.12</code>.</li>
 <li>
 <code>docker/mamba-deps.sh</code> pins
-<code>r-scplotter=0.10.1</code> to resolve the dependency closure;
+<code>r-scplotter=0.11.0</code> to resolve the dependency closure;
 update it when releasing a new version whose dependencies change.</li>
 <li>
 <code>.dockerignore</code> and <code>Dockerfile</code> exclude

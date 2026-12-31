@@ -1,5 +1,32 @@
 # Changelog
 
+## Version 0.11.0
+
+- fix: correct cellphonedb_res docs, accept data.frame in ClustreePlot,
+  refresh copilot instructions
+  ([\#52](https://github.com/pwwang/scplotter/issues/52))
+- fix(deps): guard metap and optional Suggests packages with install
+  hints ([\#53](https://github.com/pwwang/scplotter/issues/53))
+- fix: fix open invariant counterexamples INV-1, INV-2, INV-3, INV-5
+  ([\#54](https://github.com/pwwang/scplotter/issues/54))
+- docs: add SKILL.md agent usage guide and exclude from R build
+  ([\#55](https://github.com/pwwang/scplotter/issues/55))
+- perf: slice obsm dims on HDF5 read and subset Giotto expression before
+  densifying ([\#56](https://github.com/pwwang/scplotter/issues/56))
+- bench: add revision scaling, complexity, cold-load, and chat evidence
+  ([\#57](https://github.com/pwwang/scplotter/issues/57))
+- fix(tests): use real H5Group objects for h5group_to_matrix guards
+- test: expect deprecated-metric warnings and drop tidyselect
+  deprecation
+- build: add micromamba Docker image and GitHub Actions workflow
+- chore: normalize file modes for the Docker workflow and example
+  notebook
+- chore: exclude Docker files from R package builds
+- build: split Dockerfile into scplotter-deps and scplotter stages
+- ci: cache Docker buildx layers across runs
+- docs: add Docker and Conda distributions vignette
+- docs: add donttest for examples for ClonalDiversityPlot
+
 ## Version 0.10.1
 
 - fix: update documentation for magnitude aggregation functions in CCC
