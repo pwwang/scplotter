@@ -10,14 +10,14 @@
 Source:
 [`DESCRIPTION`](https://github.com/pwwang/scplotter/blob/master/DESCRIPTION)
 
-Wang P (2026). *scplotter: Publication Quality Plots for Single Cell and
+Wang P (2027). *scplotter: Publication Quality Plots for Single Cell and
 Spatial Data Analysis*. R package version 0.11.0,
 <https://github.com/pwwang/scplotter>.
 
     @Manual{,
       title = {scplotter: Publication Quality Plots for Single Cell and Spatial Data Analysis},
       author = {Panwen Wang},
-      year = {2026},
+      year = {2027},
       note = {R package version 0.11.0},
       url = {https://github.com/pwwang/scplotter},
     }
